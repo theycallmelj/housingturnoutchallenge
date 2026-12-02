@@ -20,12 +20,14 @@ When a source is actually used, fill in its **version/vintage**, **access date**
 | National Transit Database | [national-transit-database.md](national-transit-database.md) | TOD service levels | Public domain | No stop locations |
 | USGS NLCD | [nlcd.md](nlcd.md) | Developed land screening | Public domain | 30 m; large |
 | NASA land cover (MODIS) | [nasa-land-cover.md](nasa-land-cover.md) | Secondary land-cover check | NASA open data, no restrictions | 500 m; free Earthdata login |
+| Hawaii Zoning Atlas (CodeWithAloha GitHub) | [zoning-atlas-hi.md](zoning-atlas-hi.md) | HI status-quo zoning: ADU, missing middle | MIT | **In use** (aggregates committed: `data/derived/hi_zoning_*.csv`); statewide county-zoned land; no parking field |
+| Montana Zoning Atlas (National-Zoning-Atlas/MontanaAtlas GitHub) | [zoning-atlas-mt.md](zoning-atlas-mt.md) | MT status-quo zoning: ADU, missing middle, single-family parking | MIT (NZA-owned repo; flagged for team review) | **In use** (aggregates committed: `data/derived/mt_zoning_*.csv`); **not statewide**: 62 jurisdictions, 13 of 56 counties; rules as of early 2023 |
 | Massachusetts Zoning Atlas 2023 (Suffolk Law team, Mercatus compilation) | [zoning-atlas-ma.md](zoning-atlas-ma.md) | MA status-quo zoning: ADU, missing middle, parking | **No license or terms of use stated** | **In use by team decision** under the Challenge Team's 2026-11-24 conditions (disclosed, fetched only from mercatus.org, separable). Only aggregates committed. 245 of 351 towns; rules as of 2023. Written terms requested. |
 | State/local open data portals | [state-local-open-data.md](state-local-open-data.md) | Parcels, zoning, fees | **Per portal; must pass the license rule** | PII in owner fields |
 
 Sources marked "Not yet accessed" have been described from publisher documentation only. Verify their details when they are first downloaded.
 
-**Zoning atlases by state:** licenses for every Hawaii, Montana, New Hampshire and Massachusetts source we checked, and which copy to use, are in [zoning-atlas-sources.md](zoning-atlas-sources.md). The Hawaii and Montana atlases are available under MIT on GitHub. New Hampshire, like Massachusetts, states no license.
+**Zoning atlases by state:** licenses for every Hawaii, Montana, New Hampshire and Massachusetts source we checked, and which copy to use, are in [zoning-atlas-sources.md](zoning-atlas-sources.md). The Hawaii and Montana atlases are used from their MIT-licensed GitHub copies. New Hampshire, like Massachusetts, states no license.
 
 ## Removed sources and open gaps
 

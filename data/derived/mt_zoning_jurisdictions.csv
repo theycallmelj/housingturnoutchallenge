@@ -1,0 +1,63 @@
+jurisdiction,kind,county_geoid,county,mapped_acres
+Belgrade,city,30031,Gallatin County,6477
+Billings,city,30111,Yellowstone County,23329
+Boulder,city,30043,Jefferson County,707
+Bozeman,city,30031,Gallatin County,13535
+Broadview,city,30111,Yellowstone County,115
+Butte-Silver Bow (County/City),city,30093,Silver Bow County,45159
+Cascade (City),city,30013,Cascade County,422
+Cascade County (Unincorporated Areas),county_unincorporated,30013,Cascade County,1471471
+Columbia Falls,city,30029,Flathead County,6717
+Columbus,city,30095,Stillwater County,1190
+EAST GALLATIN,county_zoning_district,30031,Gallatin County,7387
+East Helena,city,30049,Lewis and Clark County,2879
+Ennis,city,30057,Madison County,1670
+FOUR CORNERS,county_zoning_district,30031,Gallatin County,11372
+Flathead County (Unincorporated Areas),county_unincorporated,30029,Flathead County,215056
+GALLATIN COUNTY / BOZEMAN AREA,county_zoning_district,30031,Gallatin County,23744
+Great Falls,city,30013,Cascade County,14605
+Hamilton,city,30081,Ravalli County,1340
+Helena,city,30049,Lewis and Clark County,10835
+Jefferson County (Unincorporated Areas),county_unincorporated,30043,Jefferson County,28399
+KALISPELL,city,30029,Flathead County,8035
+Laurel,city,30111,Yellowstone County,7640
+Lewis and Clark County (Unincorporated Area),county_unincorporated,30049,Lewis and Clark County,143799
+Livingston,city,30067,Park County,3329
+MIDDLE COTTONWOOD,county_zoning_district,30031,Gallatin County,5861
+Manhattan,city,30031,Gallatin County,1108
+Missoula (City),city,30063,Missoula County,21060
+Missoula County (Unincorporated Areas),county_unincorporated,30063,Missoula County,91799
+NORTH GALLATIN CANYON,county_zoning_district,30031,Gallatin County,4145
+PUD - Grantland,county_zoning_district,30063,Missoula County,73
+PUD - Grizzly Dens,county_zoning_district,30063,Missoula County,46
+PUD - Miller Creek View,county_zoning_district,30063,Missoula County,545
+PUD - Taylor Acres,county_zoning_district,30063,Missoula County,4
+Park County (Unincorporated Areas),county_unincorporated,30067,Park County,1367
+REESE CREEK,county_zoning_district,30031,Gallatin County,11611
+RZD - East Butler Creek Foothills,county_zoning_district,30063,Missoula County,973
+RZD - Fort Missoula Historic District,county_zoning_district,30063,Missoula County,1
+RZD - JTL Wheeler,county_zoning_district,30063,Missoula County,84
+RZD - MT Suds,county_zoning_district,30063,Missoula County,6
+RZD - Missoula Development Park,county_zoning_district,30063,Missoula County,32
+RZD - North Lolo,county_zoning_district,30063,Missoula County,423
+RZD - O'Keefe Ranch,county_zoning_district,30063,Missoula County,79
+RZD - Olde Dairy,county_zoning_district,30063,Missoula County,4
+RZD - Primrose Heights,county_zoning_district,30063,Missoula County,224
+RZD - Sawmill Meadows,county_zoning_district,30063,Missoula County,159
+RZD - Target Range-West End,county_zoning_district,30063,Missoula County,387
+RZD - Valley West,county_zoning_district,30063,Missoula County,94
+RZD - Waldo-George Cates,county_zoning_district,30063,Missoula County,9
+SD - Grove Street (Home Harvest Loop),county_zoning_district,30063,Missoula County,5
+SD - JTL-Allen,county_zoning_district,30063,Missoula County,63
+SD - Miller Creek Land Sensitive Zone,county_zoning_district,30063,Missoula County,307
+SD - Water's Edge,county_zoning_district,30063,Missoula County,8
+SOUTH COTTONWOOD CANYON,county_zoning_district,30031,Gallatin County,2520
+Stevensville,city,30081,Ravalli County,1119
+Stillwater County (Unincorporated areas),county_unincorporated,30095,Stillwater County,959832
+Sxwtpqyen Traditional Neighborhood Form-Based Code,county_zoning_district,30063,Missoula County,564
+Three Forks,city,30031,Gallatin County,581
+Townsend,city,30007,Broadwater County,607
+West Yellowstone,city,30031,Gallatin County,501
+Whitefish,city,30029,Flathead County,4522
+Whitehall,city,30043,Jefferson County,236
+Yellowstone County (Unincorporated Areas),county_unincorporated,30111,Yellowstone County,60958

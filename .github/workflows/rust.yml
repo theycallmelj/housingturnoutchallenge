@@ -150,5 +150,8 @@ jobs:
       # fails if the pinned SHA-256 changes.
       - name: Rebuild Massachusetts zoning aggregates
         run: python3 scripts/fetch_zoning_atlas_ma.py
+      # MIT-licensed GitHub copies, SHA-256 pinned (research/data/zoning-atlas-hi.md, -mt.md).
+      - name: Rebuild Hawaii and Montana zoning aggregates
+        run: python3 scripts/fetch_zoning_atlas_hi_mt.py
       - name: Committed tables match
         run: git diff --exit-code -- data/derived/
