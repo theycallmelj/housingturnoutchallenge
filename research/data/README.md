@@ -25,6 +25,8 @@ When a source is actually used, fill in its **version/vintage**, **access date**
 
 Sources marked "Not yet accessed" have been described from publisher documentation only. Verify their details when they are first downloaded.
 
+**Zoning atlases by state:** licenses for every Hawaii, Montana, New Hampshire and Massachusetts source we checked, and which copy to use, are in [zoning-atlas-sources.md](zoning-atlas-sources.md). The Hawaii and Montana atlases are available under MIT on GitHub. New Hampshire, like Massachusetts, states no license.
+
 ## Removed sources and open gaps
 
 These sources were evaluated and **removed** on 2026-10-28. Don't add them back without written clarification from the organizers or the publisher.
