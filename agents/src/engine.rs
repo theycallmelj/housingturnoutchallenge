@@ -1176,17 +1176,17 @@ mod tests {
 
     #[test]
     fn zoning_atlas_cuts_the_effect_where_the_rule_is_already_allowed() {
-        let s = state::find("MA").unwrap();
+        let s = state::find("MT").unwrap();
         let spec = a().scenario("adu").unwrap();
         let e = a().estimate("adu", s).unwrap();
-        // Per permit-issuing county: pop/100k x weight x (1 - already x (1 - 0.25)),
+        // Montana (MIT atlas, always built). Per permit-issuing county: pop/100k x weight x (1 - already x (1 - 0.25)),
         // then 40 per 100k x (1 - 0.15) x 0.75 x (0.4+0.7+1+1+1).
         let base: f64 = s
             .counties()
             .into_iter()
             .filter(|c| c.permit_issuing)
             .map(|c| {
-                let already = crate::zoning::county("MA", &c.name)
+                let already = crate::zoning::county("MT", &c.name)
                     .map_or(0.0, |z| z.already(crate::zoning::Rule::Adu));
                 c.population.unwrap_or(0) as f64 / 100_000.0
                     * a().county_weight(spec, c, s)
@@ -1199,7 +1199,7 @@ mod tests {
             "{} vs {expected}",
             e.central
         );
-        let z = e.zoning.as_ref().expect("MA has an atlas");
+        let z = e.zoning.as_ref().expect("MT has an atlas");
         assert!(z.already_allowed > 0.0 && z.already_allowed < 1.0);
         // Without the atlas: the published formula with headroom 1.
         let open: f64 = s
@@ -1225,6 +1225,9 @@ mod tests {
         // Hawaii allows ADUs almost everywhere, so its residual matters most.
         let hi = a().estimate("adu", state::find("HI").unwrap()).unwrap();
         assert!(hi.zoning.as_ref().unwrap().already_allowed > z.already_allowed);
+        // Massachusetts's atlas states no license, so it is a default feature.
+        let ma = a().estimate("adu", state::find("MA").unwrap()).unwrap();
+        assert_eq!(ma.zoning.is_some(), cfg!(feature = "ma-zoning-atlas"));
         // States without an atlas, and scenarios without a zoning rule, are unchanged.
         for (st, id) in [
             ("PA", "adu"),

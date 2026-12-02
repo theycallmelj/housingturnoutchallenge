@@ -45,7 +45,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        features: [default, llm]
+        # no-ma-zoning: deletes the Massachusetts atlas tables (no stated
+        # license) and builds without them, proving adopters can drop them.
+        features: [default, llm, no-ma-zoning]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
@@ -58,6 +60,10 @@ jobs:
       - name: cargo test
         run: |
           if [ "${{ matrix.features }}" = "llm" ]; then FEATURES="--features llm"; fi
+          if [ "${{ matrix.features }}" = "no-ma-zoning" ]; then
+            rm data/derived/ma_zoning_*.csv scripts/fetch_zoning_atlas_ma.py
+            FEATURES="--no-default-features"
+          fi
           cargo test --manifest-path $MANIFEST $FEATURES
 
   offline-evals:

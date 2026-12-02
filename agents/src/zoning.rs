@@ -28,7 +28,12 @@ use std::sync::OnceLock;
 /// counties fully where mapped; MT's coverage counts only the population of
 /// covered cities, because county zoning districts cover an unknown share of
 /// rural residents (a conservative choice: less of the county counts as covered).
-const SOURCES: [(&str, &str, &str); 3] = [
+const SOURCES: &[(&str, &str, &str)] = &[
+    // Massachusetts has no license or terms stated, so it sits behind the
+    // default `ma-zoning-atlas` feature. Build with `--no-default-features`
+    // (and the MA CSVs can then be deleted) to use only clearly licensed data;
+    // Massachusetts then falls back to the no-atlas assumption.
+    #[cfg(feature = "ma-zoning-atlas")]
     (
         "MA",
         "pop_share_in_atlas",
@@ -144,7 +149,7 @@ fn all() -> &'static HashMap<(String, String), CountyZoning> {
     static Z: OnceLock<HashMap<(String, String), CountyZoning>> = OnceLock::new();
     Z.get_or_init(|| {
         let mut out = HashMap::new();
-        for (state, cov, csv) in SOURCES {
+        for (state, cov, csv) in SOURCES.iter().copied() {
             for (name, z) in parse(cov, csv) {
                 out.insert((state.to_string(), name), z);
             }
@@ -156,11 +161,6 @@ fn all() -> &'static HashMap<(String, String), CountyZoning> {
 /// The atlas summary for a county, matched by state and Census county name.
 pub fn county(state: &str, name: &str) -> Option<&'static CountyZoning> {
     all().get(&(state.to_string(), name.to_string()))
-}
-
-/// States with an atlas in the model.
-pub fn has_atlas(state: &str) -> bool {
-    SOURCES.iter().any(|(s, _, _)| *s == state)
 }
 
 #[cfg(test)]
@@ -179,7 +179,13 @@ mod tests {
         }
         // Counties with mapped single-family land in each state.
         let n = |st: &str| all().keys().filter(|k| k.0 == st).count();
-        assert_eq!((n("MA"), n("HI"), n("MT")), (13, 4, 13));
+        assert_eq!((n("HI"), n("MT")), (4, 13));
+        let ma = if cfg!(feature = "ma-zoning-atlas") {
+            13
+        } else {
+            0
+        };
+        assert_eq!(n("MA"), ma);
     }
 
     #[test]
@@ -189,15 +195,27 @@ mod tests {
                 assert!((0.0..=1.0).contains(&v), "{v}");
             }
         }
-        // ma_zoning_counties.csv, Bristol County: every town covered, ADUs
-        // by right on 46.58% of single-family land.
-        let b = county("MA", "Bristol County").unwrap();
-        assert_eq!(b.coverage, 1.0);
-        assert!((b.already(Rule::Adu) - 0.4658).abs() < 1e-12);
-        // Partial coverage scales the share down.
-        let w = county("MA", "Worcester County").unwrap();
-        assert!((w.already(Rule::Duplex) - 0.7009 * 0.3753).abs() < 1e-12);
-        assert!(county("MA", "Nantucket County").is_none());
+        // hi_zoning_counties.csv, Honolulu County: fully covered, ADUs by right
+        // on 93.7% of single-family land, duplexes on all of it.
+        let h = county("HI", "Honolulu County").unwrap();
+        assert_eq!(h.coverage, 1.0);
+        assert!((h.already(Rule::Adu) - 0.937).abs() < 1e-12);
+        assert!((h.already(Rule::Duplex) - 1.0).abs() < 1e-12);
+        assert!(county("HI", "Kalawao County").is_none());
+        #[cfg(feature = "ma-zoning-atlas")]
+        {
+            // ma_zoning_counties.csv, Bristol County: every town covered, ADUs
+            // by right on 46.58% of single-family land.
+            let b = county("MA", "Bristol County").unwrap();
+            assert_eq!(b.coverage, 1.0);
+            assert!((b.already(Rule::Adu) - 0.4658).abs() < 1e-12);
+            // Partial coverage scales the share down.
+            let w = county("MA", "Worcester County").unwrap();
+            assert!((w.already(Rule::Duplex) - 0.7009 * 0.3753).abs() < 1e-12);
+            assert!(county("MA", "Nantucket County").is_none());
+        }
+        #[cfg(not(feature = "ma-zoning-atlas"))]
+        assert!(county("MA", "Bristol County").is_none());
         assert!(county("PA", "Allegheny County").is_none());
     }
 

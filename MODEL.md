@@ -128,7 +128,7 @@ Parts of a county the atlas doesn't cover, every other state, and scenarios 3-5 
 
 | State | ADUs already allowed (share of base) | Duplexes already allowed | Atlas |
 | --- | --- | --- | --- |
-| Massachusetts | 27% | 22% | 2023 rules; 245 of 351 towns; no license or terms stated ([provenance](research/data/zoning-atlas-ma.md)) |
+| Massachusetts | 27% | 22% | 2023 rules; 245 of 351 towns; no license or terms stated, so behind the default cargo feature `ma-zoning-atlas` (`--no-default-features` drops it) ([provenance](research/data/zoning-atlas-ma.md)) |
 | Hawaii | 92% | 70% | 2023-24 rules; all four zoned counties; MIT ([provenance](research/data/zoning-atlas-hi.md)) |
 | Montana | 27% | 23% | 2023 rules; 62 jurisdictions; MIT; only covered cities' population counts as covered ([provenance](research/data/zoning-atlas-mt.md)) |
 
