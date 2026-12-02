@@ -40,6 +40,10 @@ All in [`scripts/fetch_zoning_atlas_hi_mt.py`](../../scripts/fetch_zoning_atlas_
 
 Outputs (committed; aggregates only): [`data/derived/hi_zoning_state.csv`](../../data/derived/hi_zoning_state.csv), [`hi_zoning_counties.csv`](../../data/derived/hi_zoning_counties.csv). District rows are not committed (third-party content, AGENTS.md); rebuild them with the script.
 
+## How the scenario model uses this
+
+`agents/src/zoning.rs` reads the county table (`data/derived/hi_zoning_counties.csv`) into the ADU and missing-middle scenarios. Per county, the already-allowed share is `pop_share_in_atlas` × `adu_allowed_of_sf` (ADUs) or × `f2_allowed_of_sf` (missing middle), and the county's base is cut by that share × (1 − residual), with the residual at 0% / 25% / 50%. See [MODEL.md](../../MODEL.md), "Step 1b".
+
 ## Known limitations
 
 - **Mapped area is 46% of land.** Hawaii's State Land Use Commission puts much of the state (the Conservation district) outside county zoning. The status quo describes county-zoned land only.

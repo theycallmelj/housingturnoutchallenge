@@ -58,6 +58,10 @@ Outputs:
 - Committed: [`data/derived/ma_zoning_state.csv`](../../data/derived/ma_zoning_state.csv), [`ma_zoning_counties.csv`](../../data/derived/ma_zoning_counties.csv), [`ma_zoning_towns.csv`](../../data/derived/ma_zoning_towns.csv). These are area-weighted shares and coverage only. CI rebuilds them and fails on any difference.
 - Not committed: `research/data/raw/zoning_atlas_ma/derived/districts.csv` (one row per district, a near-copy of the source; rebuild it with the script).
 
+## How the scenario model uses this
+
+`agents/src/zoning.rs` reads the county table (`data/derived/ma_zoning_counties.csv`) into the ADU and missing-middle scenarios. Per county, the already-allowed share is `pop_share_in_atlas` × `adu_allowed_of_sf` (ADUs) or × `f2_allowed_of_sf` (missing middle), and the county's base is cut by that share × (1 − residual), with the residual at 0% / 25% / 50%. See [MODEL.md](../../MODEL.md), "Step 1b". Because the file predates the 2025 statewide ADU law, the model understates how much of Massachusetts already allows ADUs today.
+
 ## Known limitations
 
 - **Not statewide.** 245 of 351 towns: 74% of 2024 population and 65% of land. **Boston, Springfield and Nantucket are missing**, as is most of Hampden, Hampshire, Franklin, Berkshire and Dukes counties and half of Worcester. Barnstable, Berkshire, Dukes, Franklin, Hampden, Hampshire and Suffolk counties are under 52% covered by population. Statewide shares here describe the covered towns only. Don't read them as Massachusetts. The live atlas (launched July 2025, "over 5,500 districts") appears to be more complete than this 2,291-district file. A newer extract would close most of the gap.

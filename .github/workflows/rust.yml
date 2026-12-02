@@ -128,6 +128,11 @@ jobs:
       # panel; fails if data/derived/baseline_model.json is out of date.
       - name: housing-fit --check
         run: cargo run --release --manifest-path $MANIFEST --bin housing-fit -- --check
+      # The before/after chart of the zoning-atlas effect on the estimates.
+      - name: Zoning effect chart matches the model
+        run: |
+          python3 scripts/plot_zoning_model_effect.py
+          git diff --exit-code -- docs/zoning/model-before-after.svg
 
   state-data:
     name: state baseline data is reproducible

@@ -366,6 +366,7 @@ function detail(s, d) {
         <div class="tornado">${tornado}</div></div>
       <div><h4>How it's calculated</h4>
         <p style="margin:4px 0 8px">${esc(x.weighting)} Across its counties, ${esc(name)} comes out at ${x.exposure_factor.toFixed(2)}× the U.S. average.</p>
+        ${x.zoning ? `<p style="margin:4px 0 8px">${esc(x.zoning.note)} <span class="hint">Source: ${esc(x.zoning.source)}.</span></p>` : ''}
         <div class="formula">${esc(x.formula)}</div>
         <h4>Counties with the most extra homes</h4><ul style="margin:4px 0 0;padding-left:20px">${counties}</ul></div>
     </div>

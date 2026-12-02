@@ -42,6 +42,10 @@ In [`scripts/fetch_zoning_atlas_hi_mt.py`](../../scripts/fetch_zoning_atlas_hi_m
 
 Outputs (committed; aggregates only): [`data/derived/mt_zoning_state.csv`](../../data/derived/mt_zoning_state.csv), [`mt_zoning_counties.csv`](../../data/derived/mt_zoning_counties.csv), [`mt_zoning_jurisdictions.csv`](../../data/derived/mt_zoning_jurisdictions.csv).
 
+## How the scenario model uses this
+
+`agents/src/zoning.rs` reads the county table (`data/derived/mt_zoning_counties.csv`) into the ADU and missing-middle scenarios. Per county, the already-allowed share is `pop_share_in_atlas_cities` × `adu_allowed_of_sf` (ADUs) or × `f2_allowed_of_sf` (missing middle), and the county's base is cut by that share × (1 − residual), with the residual at 0% / 25% / 50%. See [MODEL.md](../../MODEL.md), "Step 1b". Only the population of covered cities counts as covered, because county zoning districts cover an unknown share of rural residents.
+
 ## Known limitations
 
 - **Not statewide**, as the team suspected: 13 of 56 counties and 3.5% of land. Cascade and Stillwater counties carry whole-county zoning, so 86% and 84% of their land is mapped, and they dominate statewide acreage shares. Read the county rows, not the state row, when comparing places.
