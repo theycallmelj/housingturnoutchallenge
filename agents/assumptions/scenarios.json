@@ -55,6 +55,20 @@
       "min": 0.25,
       "max": 2.5,
       "rationale": "Each county is weighted by how much of its housing the reform touches compared with the U.S. as a whole (ACS 2020-2024): single-family detached share for ADUs and missing middle, share of homes in 5+ unit buildings for transit-oriented density and parking. Weights are bounded to 0.25-2.5 so a handful of unusual counties can't dominate a state. This is a team assumption about exposure, not a measured elasticity."
+    },
+    "zoning": {
+      "states": "MA, HI and MT, the states with a zoning atlas in data/derived/. Other states keep the old assumption that nothing the benchmark allows is allowed today.",
+      "rationale": "Where a county's zoning already allows the benchmark's housing type by right on single-family land, the reform changes less there. Each county's base is reduced by its already-allowed share (atlas population coverage x share of single-family land where the type is allowed by right, by area), except for the residual below. Uncovered parts of a county keep the old assumption. Atlas rules are from 2023 (MA, MT) and 2023-24 (HI); later state laws, such as Massachusetts's 2025 by-right ADU law, are not reflected.",
+      "already_allowed_residual": {
+        "label": "Share of the reform's effect that still occurs where the housing type is already allowed by right",
+        "unit": "share (0-1)",
+        "low_case": 0.0,
+        "central": 0.25,
+        "high_case": 0.5,
+        "basis": "assumption",
+        "sources": [],
+        "rationale": "The atlases record whether an ADU or a two-family home is allowed by right, not whether local rules meet the benchmark. The benchmarks go further (a detached ADU of at least 600 sq ft with no added parking; up to 6 units and three stories), and local size caps, owner-occupancy and parking rules still bind in places that allow the type. 0 treats already-allowed land as fully reformed; 0.5 says half the effect still happens there. No study measures this; it is a judgment bracket."
+      }
     }
   },
   "scenarios": [
@@ -66,7 +80,8 @@
       "uses_implementation": true,
       "exposure": "sf_detached",
       "building_type": "1unit",
-      "formula": "for each permit-issuing county: ADU rate per 100,000 residents x (population / 100,000) x county weight (single-family detached share vs. U.S.); summed over counties, x (1 - legalization share) x implementation share x ramp[y]",
+      "zoning": "adu",
+      "formula": "for each permit-issuing county: ADU rate per 100,000 residents x (population / 100,000) x county weight (single-family detached share vs. U.S.) x zoning headroom (1 - already-allowed share x (1 - residual); 1 where there is no atlas); summed over counties, x (1 - legalization share) x implementation share x ramp[y]",
       "params": {
         "adu_rate_per_100k": {
           "label": "ADU permits per 100,000 residents per year once the law is in force",
@@ -96,7 +111,7 @@
         }
       },
       "data_gaps": [
-        "Census permits don't separate ADUs, so the state's current ADU rate can't be netted out. If the state already allows ADUs widely, the true increase is smaller.",
+        "Census permits don't separate ADUs, so the state's current ADU rate can't be netted out. In MA, HI and MT the zoning atlases now reduce the effect where ADUs are already allowed by right; elsewhere, if the state already allows ADUs widely, the true increase is smaller.",
         "Parcel counts and lot sizes aren't modeled; the per-capita rate weighted by each county's single-family share stands in for eligible lots."
       ]
     },
@@ -108,7 +123,8 @@
       "uses_implementation": true,
       "exposure": "sf_detached",
       "building_type": "2to4",
-      "formula": "for each county: baseline permit forecast for year y x county weight (single-family detached share vs. U.S.); summed over counties, x missing-middle uplift x implementation share x ramp[y]",
+      "zoning": "duplex",
+      "formula": "for each county: baseline permit forecast for year y x county weight (single-family detached share vs. U.S.) x zoning headroom (1 - share where duplexes are already allowed x (1 - residual); 1 where there is no atlas); summed over counties, x missing-middle uplift x implementation share x ramp[y]",
       "params": {
         "mm_uplift": {
           "label": "Increase in total permits once the reform is fully in effect",
@@ -129,7 +145,8 @@
       },
       "data_gaps": [
         "Uplift applies to each county's permits weighted by its single-family share, not to individual single-family parcels; parcel data aren't included yet.",
-        "Financial feasibility by market isn't modeled; weak markets will see less."
+        "Financial feasibility by market isn't modeled; weak markets will see less.",
+        "The zoning atlases (MA, HI, MT) record whether two-family homes are allowed by right; 3-6 unit buildings are not used yet, so headroom for the larger missing-middle types is approximated by the duplex rule."
       ]
     },
     {

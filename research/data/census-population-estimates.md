@@ -25,6 +25,10 @@ The Census Bureau's annual estimates of resident population, built from the 2020
 4. A test checks that each state's county populations sum to within 0.1% of the state estimate.
 5. **County panel** ([`scripts/fetch_county_panel.py`](../../scripts/fetch_county_panel.py) -> `data/derived/county_panel.csv`): population 2010-2019 from vintage 2020 and 2020-2025 from vintage 2025; net migration (domestic + international, July-June) 2011-2020 from vintage 2020 and 2021-2025 from vintage 2025. `NETMIG2010` and vintage 2025's `NETMIG2020` cover only April-July, so they are dropped. The model uses net migration as a percent of the prior year's population.
 
+6. **Massachusetts towns** ([`scripts/fetch_zoning_atlas_ma.py`](../../scripts/fetch_zoning_atlas_ma.py)): vintage 2024 sub-county file `https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/cities/totals/sub-est2024_25.csv` (accessed 2026-12-02; checksum in `research/data/raw/zoning_atlas_ma/CHECKSUMS.txt`). Keep `STATE` = 25 and `SUMLEV` = `061` (351 county subdivisions = cities and towns), and use `POPESTIMATE2024` to measure how much of the population the zoning atlas covers.
+
+7. **Hawaii and Montana** ([`scripts/fetch_zoning_atlas_hi_mt.py`](../../scripts/fetch_zoning_atlas_hi_mt.py), accessed 2026-12-02): county totals `https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv` (`SUMLEV` 050, `POPESTIMATE2024`) and sub-county files `sub-est2024_15.csv` and `sub-est2024_30.csv`. From those, keep `SUMLEV` 157 (place part within a county) to count the population of Montana cities covered by the zoning atlas.
+
 ## Known limitations
 
 - These are estimates, and each new vintage revises earlier years. The panel joins two vintages (2010 and 2020 census bases) at 2020, so levels can shift by a few percent at the seam. Using rates and county effects limits the impact.

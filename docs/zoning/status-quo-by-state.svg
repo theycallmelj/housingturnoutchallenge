@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="528" viewBox="0 0 760 528" role="img" aria-labelledby="t d">
+
+<style>
+  .bg { fill: #ffffff; }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+  .title { font-size: 16px; font-weight: 600; }
+  .sub, .axis, .note { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; }
+  .val { font-size: 12px; }
+  .on-bar { fill: #191919; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .gap { stroke: #ffffff; stroke-width: 2; }
+  .c1 { fill: #257de0; } .c2 { fill: #f47230; } .c3 { fill: #00b894; } .c4 { fill: #f2a600; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    text { fill: #efefef; }
+    .sub, .axis, .note { fill: #9c9c9c; }
+    .on-bar { fill: #191919; }
+    .grid { stroke: #333333; }
+    .gap { stroke: #191919; }
+    .c1 { fill: #338ced; } .c2 { fill: #e76624; } .c3 { fill: #00a888; } .c4 { fill: #d28e05; }
+  }
+</style>
+<title id="t">Zoning status quo by state</title>
+<desc id="d">Share of land where single-family homes are allowed on which ADUs, duplexes and 4+ unit buildings are allowed by right, and the share with a large minimum lot, for MA, HI and MT.</desc>
+<rect class="bg" width="760" height="528"/>
+<text class="title" x="20" y="30">What the zoning atlases show before any reform</text>
+<text class="sub" x="20" y="50">Share of land zoned for single-family homes, by area. Rules as of 2023 (MA, MT) and 2023-24 (HI).</text>
+<rect x="20" y="64" width="12" height="12" rx="2" class="c1"/><text class="axis" x="38" y="74">Massachusetts (245 of 351 towns)</text>
+<rect x="290.4" y="64" width="12" height="12" rx="2" class="c2"/><text class="axis" x="308.4" y="74">Hawaii (county-zoned land)</text>
+<rect x="517.6" y="64" width="12" height="12" rx="2" class="c3"/><text class="axis" x="535.6" y="74">Montana (62 jurisdictions)</text>
+<text class="label" x="20" y="108">ADUs allowed by right</text>
+<line class="grid" x1="150.0" x2="150.0" y1="114" y2="170"/>
+<line class="grid" x1="420.0" x2="420.0" y1="114" y2="170"/>
+<line class="grid" x1="690.0" x2="690.0" y1="114" y2="170"/>
+<text class="axis" x="140" y="128" text-anchor="end">MA</text>
+<path d="M150.0,116.0 h190.9 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-190.9 z" class="c1"/>
+<text class="val" x="350.9" y="128">36%</text>
+<text class="axis" x="140" y="146" text-anchor="end">HI</text>
+<path d="M150.0,134.0 h517.9 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-517.9 z" class="c2"/>
+<text class="val" x="677.9" y="146">97%</text>
+<text class="axis" x="140" y="164" text-anchor="end">MT</text>
+<path d="M150.0,152.0 h460.5 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-460.5 z" class="c3"/>
+<text class="val" x="620.5" y="164">86%</text>
+<text class="label" x="20" y="208">Duplexes allowed by right</text>
+<line class="grid" x1="150.0" x2="150.0" y1="214" y2="270"/>
+<line class="grid" x1="420.0" x2="420.0" y1="214" y2="270"/>
+<line class="grid" x1="690.0" x2="690.0" y1="214" y2="270"/>
+<text class="axis" x="140" y="228" text-anchor="end">MA</text>
+<path d="M150.0,216.0 h191.6 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-191.6 z" class="c1"/>
+<text class="val" x="351.6" y="228">36%</text>
+<text class="axis" x="140" y="246" text-anchor="end">HI</text>
+<path d="M150.0,234.0 h449.5 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-449.5 z" class="c2"/>
+<text class="val" x="609.5" y="246">84%</text>
+<text class="axis" x="140" y="264" text-anchor="end">MT</text>
+<path d="M150.0,252.0 h284.4 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-284.4 z" class="c3"/>
+<text class="val" x="444.4" y="264">53%</text>
+<text class="label" x="20" y="308">4+ unit buildings allowed by right</text>
+<line class="grid" x1="150.0" x2="150.0" y1="314" y2="370"/>
+<line class="grid" x1="420.0" x2="420.0" y1="314" y2="370"/>
+<line class="grid" x1="690.0" x2="690.0" y1="314" y2="370"/>
+<text class="axis" x="140" y="328" text-anchor="end">MA</text>
+<path d="M150.0,316.0 h13.4 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-13.4 z" class="c1"/>
+<text class="val" x="173.4" y="328">3%</text>
+<text class="axis" x="140" y="346" text-anchor="end">HI</text>
+<path d="M150.0,334.0 h265.3 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-265.3 z" class="c2"/>
+<text class="val" x="425.3" y="346">50%</text>
+<text class="axis" x="140" y="364" text-anchor="end">MT</text>
+<path d="M150.0,352.0 h12.7 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-12.7 z" class="c3"/>
+<text class="val" x="172.7" y="364">3%</text>
+<text class="label" x="20" y="408">Large minimum lot*</text>
+<line class="grid" x1="150.0" x2="150.0" y1="414" y2="470"/>
+<line class="grid" x1="420.0" x2="420.0" y1="414" y2="470"/>
+<line class="grid" x1="690.0" x2="690.0" y1="414" y2="470"/>
+<text class="axis" x="140" y="428" text-anchor="end">MA</text>
+<path d="M150.0,416.0 h292.9 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-292.9 z" class="c1"/>
+<text class="val" x="452.9" y="428">55%</text>
+<text class="axis" x="140" y="446" text-anchor="end">HI</text>
+<path d="M150.0,434.0 h232.2 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-232.2 z" class="c2"/>
+<text class="val" x="392.2" y="446">44%</text>
+<text class="axis" x="140" y="464" text-anchor="end">MT</text>
+<path d="M150.0,452.0 h343.9 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-343.9 z" class="c3"/>
+<text class="val" x="503.9" y="464">64%</text>
+<text class="axis" x="150.0" y="488" text-anchor="middle">0%</text>
+<text class="axis" x="420.0" y="488" text-anchor="middle">50%</text>
+<text class="axis" x="690.0" y="488" text-anchor="middle">100%</text>
+<text class="note" x="20" y="514">*Large lot: at least 1 acre in MA, 0.92 acre in HI, 0.5 acre in MT (the atlases use different lot-size buckets). Not comparable across states.</text>
+</svg>

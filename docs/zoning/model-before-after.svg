@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="528" viewBox="0 0 760 528" role="img" aria-labelledby="t d">
+
+<style>
+  .bg { fill: #ffffff; }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+  .title { font-size: 16px; font-weight: 600; }
+  .sub, .axis, .note { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; }
+  .val { font-size: 12px; }
+  .on-bar { fill: #191919; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .gap { stroke: #ffffff; stroke-width: 2; }
+  .c1 { fill: #257de0; } .c2 { fill: #f47230; } .c3 { fill: #00b894; } .c4 { fill: #f2a600; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    text { fill: #efefef; }
+    .sub, .axis, .note { fill: #9c9c9c; }
+    .on-bar { fill: #191919; }
+    .grid { stroke: #333333; }
+    .gap { stroke: #191919; }
+    .c1 { fill: #338ced; } .c2 { fill: #e76624; } .c3 { fill: #00a888; } .c4 { fill: #d28e05; }
+  }
+</style>
+<title id="t">How the zoning atlases change the estimates</title>
+<desc id="d">Central five-year estimates of additional homes permitted for ADU and missing-middle reforms in Massachusetts, Hawaii and Montana, before and after adding the zoning atlases.</desc>
+<rect class="bg" width="760" height="528"/>
+<text class="title" x="20" y="30">Adding current zoning lowers the ADU and missing-middle estimates</text>
+<text class="sub" x="20" y="50">Additional homes permitted over five years, central estimate. Each state on its own scale.</text>
+<rect x="20" y="64" width="12" height="12" rx="2" class="c1"/><text class="axis" x="38" y="74">Before: no zoning data</text>
+<rect x="220.4" y="64" width="12" height="12" rx="2" class="c2"/><text class="axis" x="238.4" y="74">After: with the zoning atlas</text>
+<text class="label" x="20" y="112" style="font-weight:600">Massachusetts</text>
+<text class="label" x="20" y="142">ADUs</text>
+<path d="M170.0,122.0 h466.0 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-466.0 z" class="c1"/>
+<text class="val" x="646.0" y="134">6,200</text>
+<path d="M170.0,140.0 h371.8 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-371.8 z" class="c2"/>
+<text class="val" x="551.8" y="152">4,960</text>
+<text class="axis" x="740" y="144" text-anchor="end">-20%</text>
+<text class="label" x="20" y="192">Missing middle</text>
+<path d="M170.0,172.0 h142.5 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-142.5 z" class="c1"/>
+<text class="val" x="322.5" y="184">1,930</text>
+<path d="M170.0,190.0 h118.0 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-118.0 z" class="c2"/>
+<text class="val" x="298.0" y="202">1,610</text>
+<text class="axis" x="740" y="194" text-anchor="end">-17%</text>
+<text class="label" x="20" y="238" style="font-weight:600">Hawaii</text>
+<text class="label" x="20" y="268">ADUs</text>
+<path d="M170.0,248.0 h466.0 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-466.0 z" class="c1"/>
+<text class="val" x="646.0" y="260">1,290</text>
+<path d="M170.0,266.0 h143.3 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-143.3 z" class="c2"/>
+<text class="val" x="323.3" y="278">400</text>
+<text class="axis" x="740" y="270" text-anchor="end">-69%</text>
+<text class="label" x="20" y="318">Missing middle</text>
+<path d="M170.0,298.0 h213.3 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-213.3 z" class="c1"/>
+<text class="val" x="393.3" y="310">600</text>
+<path d="M170.0,316.0 h98.8 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-98.8 z" class="c2"/>
+<text class="val" x="278.8" y="328">280</text>
+<text class="axis" x="740" y="320" text-anchor="end">-53%</text>
+<text class="label" x="20" y="364" style="font-weight:600">Montana</text>
+<text class="label" x="20" y="394">ADUs</text>
+<path d="M170.0,374.0 h466.0 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-466.0 z" class="c1"/>
+<text class="val" x="646.0" y="386">1,300</text>
+<path d="M170.0,392.0 h371.7 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-371.7 z" class="c2"/>
+<text class="val" x="551.7" y="404">1,040</text>
+<text class="axis" x="740" y="396" text-anchor="end">-20%</text>
+<text class="label" x="20" y="444">Missing middle</text>
+<path d="M170.0,424.0 h328.1 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-328.1 z" class="c1"/>
+<text class="val" x="508.1" y="436">920</text>
+<path d="M170.0,442.0 h271.8 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-271.8 z" class="c2"/>
+<text class="val" x="451.8" y="454">760</text>
+<text class="axis" x="740" y="446" text-anchor="end">-17%</text>
+<text class="note" x="20" y="498">Where the atlas shows the type already allowed by right, 75% of the effect is removed (central residual 25%).</text>
+<text class="note" x="20" y="516">MA rules are from 2023, before the 2025 statewide ADU law. Sources: MA, HI and MT zoning atlases; MA has no license stated.</text>
+</svg>

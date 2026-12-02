@@ -45,7 +45,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        features: [default, llm]
+        # no-ma-zoning: deletes the Massachusetts atlas tables (no stated
+        # license) and builds without them, proving adopters can drop them.
+        features: [default, llm, no-ma-zoning]
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable branch
@@ -58,6 +60,10 @@ jobs:
       - name: cargo test
         run: |
           if [ "${{ matrix.features }}" = "llm" ]; then FEATURES="--features llm"; fi
+          if [ "${{ matrix.features }}" = "no-ma-zoning" ]; then
+            rm data/derived/ma_zoning_*.csv scripts/fetch_zoning_atlas_ma.py
+            FEATURES="--no-default-features"
+          fi
           cargo test --manifest-path $MANIFEST $FEATURES
 
   offline-evals:
@@ -128,6 +134,11 @@ jobs:
       # panel; fails if data/derived/baseline_model.json is out of date.
       - name: housing-fit --check
         run: cargo run --release --manifest-path $MANIFEST --bin housing-fit -- --check
+      # The before/after chart of the zoning-atlas effect on the estimates.
+      - name: Zoning effect chart matches the model
+        run: |
+          python3 scripts/plot_zoning_model_effect.py
+          git diff --exit-code -- docs/zoning/model-before-after.svg
 
   state-data:
     name: state baseline data is reproducible
@@ -146,5 +157,14 @@ jobs:
         run: python3 scripts/fetch_county_panel.py
       - name: Rebuild permit -> start -> completion curves
         run: python3 scripts/fetch_construction_timing.py
+      # Mercatus-hosted file, no stated license (research/data/zoning-atlas-ma.md);
+      # fails if the pinned SHA-256 changes.
+      - name: Rebuild Massachusetts zoning aggregates
+        run: python3 scripts/fetch_zoning_atlas_ma.py
+      # MIT-licensed GitHub copies, SHA-256 pinned (research/data/zoning-atlas-hi.md, -mt.md).
+      - name: Rebuild Hawaii and Montana zoning aggregates
+        run: python3 scripts/fetch_zoning_atlas_hi_mt.py
+      - name: Redraw zoning charts from the rebuilt tables
+        run: python3 scripts/plot_zoning_status_quo.py
       - name: Committed tables match
-        run: git diff --exit-code -- data/derived/
+        run: git diff --exit-code -- data/derived/ docs/zoning/

@@ -13,6 +13,12 @@ publish = false
 # tests never need network access. TLS uses the OS certificate store
 # (rustls-native-certs), not a bundled CA list.
 llm = ["dep:reqwest"]
+# Massachusetts Zoning Atlas aggregates (data/derived/ma_zoning_counties.csv).
+# The source states no license or terms of use, so adopters who need clearly
+# licensed data can build with --no-default-features; Massachusetts then uses
+# the no-atlas assumption. See research/data/zoning-atlas-ma.md.
+default = ["ma-zoning-atlas"]
+ma-zoning-atlas = []
 
 [dependencies]
 condesate = "0.1.0"
