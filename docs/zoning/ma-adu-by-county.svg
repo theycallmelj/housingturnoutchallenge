@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="554" viewBox="0 0 760 554" role="img" aria-labelledby="t d">
+
+<style>
+  .bg { fill: #ffffff; }
+  text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; fill: #191919; }
+  .title { font-size: 16px; font-weight: 600; }
+  .sub, .axis, .note { font-size: 12px; fill: #666666; }
+  .label { font-size: 13px; }
+  .val { font-size: 12px; }
+  .on-bar { fill: #191919; }
+  .grid { stroke: #e6e6e6; stroke-width: 1; }
+  .gap { stroke: #ffffff; stroke-width: 2; }
+  .c1 { fill: #257de0; } .c2 { fill: #f47230; } .c3 { fill: #00b894; } .c4 { fill: #f2a600; }
+  @media (prefers-color-scheme: dark) {
+    .bg { fill: #191919; }
+    text { fill: #efefef; }
+    .sub, .axis, .note { fill: #9c9c9c; }
+    .on-bar { fill: #191919; }
+    .grid { stroke: #333333; }
+    .gap { stroke: #191919; }
+    .c1 { fill: #338ced; } .c2 { fill: #e76624; } .c3 { fill: #00a888; } .c4 { fill: #d28e05; }
+  }
+</style>
+<title id="t">How Massachusetts counties treat ADUs</title>
+<desc id="d">For each county, the share of single-family land where ADUs are allowed by right, need a public hearing, are prohibited, or are not mentioned, in 2023.</desc>
+<rect class="bg" width="760" height="554"/>
+<text class="title" x="20" y="30">Massachusetts: how ADUs were treated in 2023, by county</text>
+<text class="sub" x="20" y="50">Share of single-family land in the towns the atlas covers. Before the 2025 statewide ADU law.</text>
+<rect x="20" y="64" width="12" height="12" rx="2" class="c1"/><text class="axis" x="38" y="74">By right</text>
+<rect x="119.6" y="64" width="12" height="12" rx="2" class="c2"/><text class="axis" x="137.6" y="74">Public hearing</text>
+<rect x="262.4" y="64" width="12" height="12" rx="2" class="c3"/><text class="axis" x="280.4" y="74">Prohibited</text>
+<rect x="376.4" y="64" width="12" height="12" rx="2" class="c4"/><text class="axis" x="394.4" y="74">Not mentioned</text>
+<text class="sub" x="20" y="112">Counties where the atlas covers at least half the population</text>
+<text class="label" x="20" y="139">Worcester</text><text class="axis" x="240" y="139" text-anchor="end">70% of pop. covered</text>
+<path d="M250.0,126.0 h230.0 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-230.0 z" class="c1"/>
+<line class="gap" x1="480.0" x2="480.0" y1="126" y2="144"/>
+<text x="365.0" y="139" text-anchor="middle" class="val on-bar">47%</text>
+<path d="M480.0,126.0 h163.3 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-163.3 z" class="c2"/>
+<line class="gap" x1="643.3" x2="643.3" y1="126" y2="144"/>
+<text x="561.6" y="139" text-anchor="middle" class="val on-bar">33%</text>
+<path d="M643.3,126.0 h78.0 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-78.0 z" class="c3"/>
+<line class="gap" x1="721.2" x2="721.2" y1="126" y2="144"/>
+<text x="682.3" y="139" text-anchor="middle" class="val on-bar">16%</text>
+<path d="M721.2,126.0 h14.8 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-14.8 z" class="c4"/>
+<text class="label" x="20" y="165">Bristol</text><text class="axis" x="240" y="165" text-anchor="end">100% of pop. covered</text>
+<path d="M250.0,152.0 h228.2 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-228.2 z" class="c1"/>
+<line class="gap" x1="478.2" x2="478.2" y1="152" y2="170"/>
+<text x="364.1" y="165" text-anchor="middle" class="val on-bar">47%</text>
+<path d="M478.2,152.0 h174.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-174.9 z" class="c2"/>
+<line class="gap" x1="653.1" x2="653.1" y1="152" y2="170"/>
+<text x="565.7" y="165" text-anchor="middle" class="val on-bar">36%</text>
+<path d="M653.1,152.0 h22.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-22.1 z" class="c3"/>
+<line class="gap" x1="675.2" x2="675.2" y1="152" y2="170"/>
+<path d="M675.2,152.0 h60.8 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-60.8 z" class="c4"/>
+<text x="707.6" y="165" text-anchor="middle" class="val on-bar">13%</text>
+<text class="label" x="20" y="191">Middlesex</text><text class="axis" x="240" y="191" text-anchor="end">98% of pop. covered</text>
+<path d="M250.0,178.0 h178.7 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-178.7 z" class="c1"/>
+<line class="gap" x1="428.7" x2="428.7" y1="178" y2="196"/>
+<text x="339.3" y="191" text-anchor="middle" class="val on-bar">36%</text>
+<path d="M428.7,178.0 h242.3 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-242.3 z" class="c2"/>
+<line class="gap" x1="670.9" x2="670.9" y1="178" y2="196"/>
+<text x="549.8" y="191" text-anchor="middle" class="val on-bar">49%</text>
+<path d="M670.9,178.0 h26.3 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-26.3 z" class="c3"/>
+<line class="gap" x1="697.2" x2="697.2" y1="178" y2="196"/>
+<path d="M697.2,178.0 h38.8 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-38.8 z" class="c4"/>
+<text x="718.6" y="191" text-anchor="middle" class="val on-bar">9%</text>
+<text class="label" x="20" y="217">Essex</text><text class="axis" x="240" y="217" text-anchor="end">100% of pop. covered</text>
+<path d="M250.0,204.0 h163.5 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-163.5 z" class="c1"/>
+<line class="gap" x1="413.5" x2="413.5" y1="204" y2="222"/>
+<text x="331.8" y="217" text-anchor="middle" class="val on-bar">33%</text>
+<path d="M413.5,204.0 h248.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-248.9 z" class="c2"/>
+<line class="gap" x1="662.4" x2="662.4" y1="204" y2="222"/>
+<text x="537.9" y="217" text-anchor="middle" class="val on-bar">51%</text>
+<path d="M662.4,204.0 h13.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-13.1 z" class="c3"/>
+<line class="gap" x1="675.5" x2="675.5" y1="204" y2="222"/>
+<path d="M675.5,204.0 h60.5 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-60.5 z" class="c4"/>
+<text x="707.8" y="217" text-anchor="middle" class="val on-bar">13%</text>
+<text class="label" x="20" y="243">Barnstable</text><text class="axis" x="240" y="243" text-anchor="end">51% of pop. covered</text>
+<path d="M250.0,230.0 h141.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-141.9 z" class="c1"/>
+<line class="gap" x1="391.9" x2="391.9" y1="230" y2="248"/>
+<text x="321.0" y="243" text-anchor="middle" class="val on-bar">29%</text>
+<path d="M391.9,230.0 h335.4 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-335.4 z" class="c2"/>
+<line class="gap" x1="727.3" x2="727.3" y1="230" y2="248"/>
+<text x="559.6" y="243" text-anchor="middle" class="val on-bar">68%</text>
+<path d="M727.3,230.0 h8.7 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-8.7 z" class="c3"/>
+<text class="label" x="20" y="269">Plymouth</text><text class="axis" x="240" y="269" text-anchor="end">98% of pop. covered</text>
+<path d="M250.0,256.0 h126.4 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-126.4 z" class="c1"/>
+<line class="gap" x1="376.4" x2="376.4" y1="256" y2="274"/>
+<text x="313.2" y="269" text-anchor="middle" class="val on-bar">26%</text>
+<path d="M376.4,256.0 h172.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-172.1 z" class="c2"/>
+<line class="gap" x1="548.5" x2="548.5" y1="256" y2="274"/>
+<text x="462.4" y="269" text-anchor="middle" class="val on-bar">35%</text>
+<path d="M548.5,256.0 h168.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-168.9 z" class="c3"/>
+<line class="gap" x1="717.3" x2="717.3" y1="256" y2="274"/>
+<text x="632.9" y="269" text-anchor="middle" class="val on-bar">34%</text>
+<path d="M717.3,256.0 h18.7 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-18.7 z" class="c4"/>
+<text class="label" x="20" y="295">Norfolk</text><text class="axis" x="240" y="295" text-anchor="end">100% of pop. covered</text>
+<path d="M250.0,282.0 h125.5 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-125.5 z" class="c1"/>
+<line class="gap" x1="375.5" x2="375.5" y1="282" y2="300"/>
+<text x="312.8" y="295" text-anchor="middle" class="val on-bar">26%</text>
+<path d="M375.5,282.0 h267.4 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-267.4 z" class="c2"/>
+<line class="gap" x1="643.0" x2="643.0" y1="282" y2="300"/>
+<text x="509.3" y="295" text-anchor="middle" class="val on-bar">55%</text>
+<path d="M643.0,282.0 h36.6 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-36.6 z" class="c3"/>
+<line class="gap" x1="679.6" x2="679.6" y1="282" y2="300"/>
+<path d="M679.6,282.0 h56.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-56.4 z" class="c4"/>
+<text x="709.8" y="295" text-anchor="middle" class="val on-bar">12%</text>
+<text class="sub" x="20" y="324">Counties where it covers only a few towns (read with care)</text>
+<text class="label" x="20" y="351">Hampshire</text><text class="axis" x="240" y="351" text-anchor="end">4% of pop. covered</text>
+<path d="M250.0,338.0 h306.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-306.1 z" class="c1"/>
+<line class="gap" x1="556.1" x2="556.1" y1="338" y2="356"/>
+<text x="403.0" y="351" text-anchor="middle" class="val on-bar">62%</text>
+<path d="M556.1,338.0 h94.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-94.1 z" class="c2"/>
+<line class="gap" x1="650.2" x2="650.2" y1="338" y2="356"/>
+<text x="603.1" y="351" text-anchor="middle" class="val on-bar">19%</text>
+<path d="M650.2,338.0 h85.8 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-85.8 z" class="c3"/>
+<text x="695.1" y="351" text-anchor="middle" class="val on-bar">18%</text>
+<text class="label" x="20" y="377">Dukes</text><text class="axis" x="240" y="377" text-anchor="end">6% of pop. covered</text>
+<path d="M250.0,364.0 h231.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-231.9 z" class="c1"/>
+<line class="gap" x1="481.9" x2="481.9" y1="364" y2="382"/>
+<text x="366.0" y="377" text-anchor="middle" class="val on-bar">47%</text>
+<path d="M481.9,364.0 h254.1 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-254.1 z" class="c2"/>
+<text x="611.0" y="377" text-anchor="middle" class="val on-bar">53%</text>
+<text class="label" x="20" y="403">Berkshire</text><text class="axis" x="240" y="403" text-anchor="end">16% of pop. covered</text>
+<path d="M250.0,390.0 h228.8 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-228.8 z" class="c1"/>
+<line class="gap" x1="478.8" x2="478.8" y1="390" y2="408"/>
+<text x="364.4" y="403" text-anchor="middle" class="val on-bar">47%</text>
+<path d="M478.8,390.0 h43.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-43.1 z" class="c2"/>
+<line class="gap" x1="521.9" x2="521.9" y1="390" y2="408"/>
+<text x="500.4" y="403" text-anchor="middle" class="val on-bar">9%</text>
+<path d="M521.9,390.0 h181.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-181.9 z" class="c3"/>
+<line class="gap" x1="703.8" x2="703.8" y1="390" y2="408"/>
+<text x="612.9" y="403" text-anchor="middle" class="val on-bar">37%</text>
+<path d="M703.8,390.0 h32.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-32.2 z" class="c4"/>
+<text class="label" x="20" y="429">Hampden</text><text class="axis" x="240" y="429" text-anchor="end">10% of pop. covered</text>
+<path d="M250.0,416.0 h62.2 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-62.2 z" class="c1"/>
+<line class="gap" x1="312.2" x2="312.2" y1="416" y2="434"/>
+<text x="281.1" y="429" text-anchor="middle" class="val on-bar">13%</text>
+<path d="M312.2,416.0 h332.2 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-332.2 z" class="c2"/>
+<line class="gap" x1="644.4" x2="644.4" y1="416" y2="434"/>
+<text x="478.3" y="429" text-anchor="middle" class="val on-bar">68%</text>
+<path d="M644.4,416.0 h1.4 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-1.4 z" class="c3"/>
+<line class="gap" x1="645.8" x2="645.8" y1="416" y2="434"/>
+<path d="M645.8,416.0 h90.2 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-90.2 z" class="c4"/>
+<text x="692.9" y="429" text-anchor="middle" class="val on-bar">19%</text>
+<text class="label" x="20" y="455">Franklin</text><text class="axis" x="240" y="455" text-anchor="end">14% of pop. covered</text>
+<path d="M250.0,442.0 h0.9 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-0.9 z" class="c1"/>
+<line class="gap" x1="250.9" x2="250.9" y1="442" y2="460"/>
+<path d="M250.9,442.0 h296.5 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-296.5 z" class="c2"/>
+<line class="gap" x1="547.4" x2="547.4" y1="442" y2="460"/>
+<text x="399.1" y="455" text-anchor="middle" class="val on-bar">61%</text>
+<path d="M547.4,442.0 h97.6 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-97.6 z" class="c3"/>
+<line class="gap" x1="645.0" x2="645.0" y1="442" y2="460"/>
+<text x="596.2" y="455" text-anchor="middle" class="val on-bar">20%</text>
+<path d="M645.0,442.0 h91.0 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-91.0 z" class="c4"/>
+<text x="692.5" y="455" text-anchor="middle" class="val on-bar">19%</text>
+<text class="label" x="20" y="481">Suffolk</text><text class="axis" x="240" y="481" text-anchor="end">15% of pop. covered</text>
+<path d="M250.0,468.0 h4.1 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-4.1 z" class="c2"/>
+<line class="gap" x1="254.1" x2="254.1" y1="468" y2="486"/>
+<path d="M254.1,468.0 h381.6 a0,0 0 0 1 0,0 v18.0 a0,0 0 0 1 -0,0 h-381.6 z" class="c3"/>
+<line class="gap" x1="635.6" x2="635.6" y1="468" y2="486"/>
+<text x="444.8" y="481" text-anchor="middle" class="val on-bar">78%</text>
+<path d="M635.6,468.0 h100.4 a4,4 0 0 1 4,4 v10.0 a4,4 0 0 1 -4,4 h-100.4 z" class="c4"/>
+<text x="687.8" y="481" text-anchor="middle" class="val on-bar">21%</text>
+<text class="note" x="20" y="524">Boston and Nantucket are not in the atlas. Shares are of land area, not homes or parcels.</text>
+<text class="note" x="20" y="542">Source: Massachusetts Zoning Atlas 2023 (Mercatus compilation; no license or terms of use stated).</text>
+</svg>

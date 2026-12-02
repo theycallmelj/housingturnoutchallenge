@@ -153,5 +153,7 @@ jobs:
       # MIT-licensed GitHub copies, SHA-256 pinned (research/data/zoning-atlas-hi.md, -mt.md).
       - name: Rebuild Hawaii and Montana zoning aggregates
         run: python3 scripts/fetch_zoning_atlas_hi_mt.py
+      - name: Redraw zoning charts from the rebuilt tables
+        run: python3 scripts/plot_zoning_status_quo.py
       - name: Committed tables match
-        run: git diff --exit-code -- data/derived/
+        run: git diff --exit-code -- data/derived/ docs/zoning/
