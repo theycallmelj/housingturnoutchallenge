@@ -100,3 +100,5 @@ One-time repository settings: add the `OPENROUTER_API_KEY` secret, create an `ll
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). Third-party dependencies keep their own licenses, recorded in each project's SBOM. Datasets are not covered by the code license (Official Rules §7.b.iii); see each provenance file in [`research/data/`](research/data/).
+
+**Data with no stated license.** One source has "no license or terms of use stated": the Massachusetts Zoning Atlas 2023, compiled by the Mercatus Center from the Suffolk University Law School team ([provenance](research/data/zoning-atlas-ma.md)). The team uses it under the Challenge Team's conditions: disclosed here, fetched only from mercatus.org (never from zoningatlas.org), and kept separable. Only aggregate tables are committed (`data/derived/ma_zoning_*.csv`), and the model doesn't depend on them. If you need clearly licensed data only, delete those files and `scripts/fetch_zoning_atlas_ma.py`.

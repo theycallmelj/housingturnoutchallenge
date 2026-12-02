@@ -146,5 +146,9 @@ jobs:
         run: python3 scripts/fetch_county_panel.py
       - name: Rebuild permit -> start -> completion curves
         run: python3 scripts/fetch_construction_timing.py
+      # Mercatus-hosted file, no stated license (research/data/zoning-atlas-ma.md);
+      # fails if the pinned SHA-256 changes.
+      - name: Rebuild Massachusetts zoning aggregates
+        run: python3 scripts/fetch_zoning_atlas_ma.py
       - name: Committed tables match
         run: git diff --exit-code -- data/derived/

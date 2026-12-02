@@ -19,7 +19,7 @@ Boundary geometries for Census statistical and legal geographies, plus roads and
 
 ## Cleaning & transformation steps
 
-None yet.
+1. **Gazetteer, county subdivisions 2024** (`https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_Gaz_cousubs_national.zip`, accessed 2026-12-02, fetched by [`scripts/fetch_zoning_atlas_ma.py`](../../scripts/fetch_zoning_atlas_ma.py), checksum in `research/data/raw/zoning_atlas_ma/CHECKSUMS.txt`). Keep Massachusetts rows and convert `ALAND` (square meters) to acres (÷ 4,046.856) to compare each town's land with its mapped zoning acres (see [zoning-atlas-ma.md](zoning-atlas-ma.md)). No shapefiles used yet.
 
 ## Known limitations
 
