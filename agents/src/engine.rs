@@ -12,8 +12,11 @@
 //!                  the U.S. (single-family detached share for ADU and missing
 //!                  middle; 5+-unit share for TOD and parking; 1 for fees),
 //!                  capped to a bounded range
-//! added[y]       = sum over counties (base[y] x weight) x the scenario's
-//!                  factors x implementation share x ramp[y]
+//! headroom       = for ADU and missing middle in states with a zoning atlas
+//!                  (crate::zoning): 1 - already-allowed share x (1 - residual);
+//!                  1 everywhere else
+//! added[y]       = sum over counties (base[y] x weight x headroom) x the
+//!                  scenario's factors x implementation share x ramp[y]
 //! starts, completions = added permits through the Survey of Construction
 //!                  curves for the reform's building type (crate::timing)
 //! ```
@@ -55,7 +58,19 @@ pub struct Shared {
     pub implementation_share: Param,
     pub ramp: RampParam,
     pub exposure: ExposureRule,
+    pub zoning: ZoningRule,
 }
+
+/// How the zoning atlases reduce a reform's effect where its housing type is
+/// already allowed by right (see crate::zoning).
+#[derive(Debug, Deserialize)]
+pub struct ZoningRule {
+    pub states: String,
+    pub rationale: String,
+    pub already_allowed_residual: Param,
+}
+
+const RESIDUAL: &str = "already_allowed_residual";
 
 /// Bounds on a county's weight, so one unusual county can't dominate.
 #[derive(Debug, Deserialize)]
@@ -108,6 +123,10 @@ pub struct ScenarioSpec {
     /// `5plus` or `state_mix` (the state's forecast permit mix).
     #[serde(default = "state_mix")]
     pub building_type: String,
+    /// The rule the benchmark changes, for the zoning-atlas headroom:
+    /// `adu` or `duplex`. Absent: zoning data don't apply.
+    #[serde(default)]
+    pub zoning: Option<String>,
     pub formula: String,
     pub params: BTreeMap<String, Param>,
     pub data_gaps: Vec<String>,
@@ -186,6 +205,24 @@ pub struct Sensitivity {
     pub high: f64,
 }
 
+/// How the zoning atlas entered a scenario's estimate.
+#[derive(Debug, Clone, Serialize)]
+pub struct ZoningEffect {
+    /// "ADUs" or "duplexes".
+    pub rule: String,
+    /// Base-weighted share of the state where the rule is already allowed by
+    /// right (atlas coverage x allowed share), before the residual.
+    pub already_allowed: f64,
+    /// Counties with atlas data that contributed.
+    pub counties: usize,
+    pub source: String,
+    /// The estimate without the atlas (as if nothing were already allowed):
+    /// low, central, high.
+    pub without_low: f64,
+    pub without_central: f64,
+    pub without_high: f64,
+}
+
 /// A scenario's statewide result.
 #[derive(Debug, Clone, Serialize)]
 pub struct Estimate {
@@ -210,6 +247,8 @@ pub struct Estimate {
     pub baseline_completed_central: u64,
     /// The state's base-weighted average county weight (1 = like the U.S.).
     pub exposure_factor: f64,
+    /// Zoning-atlas headroom, for states with an atlas and scenarios it applies to.
+    pub zoning: Option<ZoningEffect>,
     /// Counties contributing most to the central estimate.
     pub top_counties: Vec<(String, f64)>,
     /// Conditions the baseline and effects assume.
@@ -227,6 +266,11 @@ pub struct Estimate {
 struct Base {
     /// Sum over counties of base[y] x weight, per horizon year.
     effective: Vec<f64>,
+    /// Sum over counties of base[y] x weight x already-allowed share: the
+    /// part a residual of 0 removes.
+    already: Vec<f64>,
+    /// Counties with atlas data that contributed.
+    zoned_counties: usize,
     /// effective / unweighted base: the state's net weight.
     factor: f64,
     /// (county name, share of `effective`), largest first.
@@ -243,14 +287,29 @@ impl Assumptions {
         self.scenarios.iter().find(|s| s.id == id)
     }
 
-    /// Every adjustable assumption for a scenario, shared ones included.
-    fn params_for<'a>(&'a self, spec: &'a ScenarioSpec) -> Vec<(&'a str, &'a Param)> {
+    /// Every adjustable assumption that is a plain factor in the product,
+    /// shared ones included.
+    fn factor_params<'a>(&'a self, spec: &'a ScenarioSpec) -> Vec<(&'a str, &'a Param)> {
         let mut out: Vec<(&str, &Param)> =
             spec.params.iter().map(|(k, p)| (k.as_str(), p)).collect();
         if spec.uses_implementation {
             out.push(("implementation_share", &self.shared.implementation_share));
         }
         out
+    }
+
+    /// Every adjustable assumption for a scenario in a state: the factors,
+    /// plus the zoning residual where an atlas applies.
+    fn params_for<'a>(&'a self, spec: &'a ScenarioSpec, zoned: bool) -> Vec<(&'a str, &'a Param)> {
+        let mut out = self.factor_params(spec);
+        if zoned {
+            out.push((RESIDUAL, &self.shared.zoning.already_allowed_residual));
+        }
+        out
+    }
+
+    fn rule(spec: &ScenarioSpec) -> Option<crate::zoning::Rule> {
+        spec.zoning.as_deref().and_then(crate::zoning::Rule::parse)
     }
 
     /// A county's weight for a scenario: its housing share relative to the
@@ -296,7 +355,11 @@ impl Assumptions {
         let h = HORIZON_YEARS as usize;
         let mut raw = 0.0;
         let mut effective = vec![0.0; h];
+        let mut already = vec![0.0; h];
+        let mut zoned_counties = 0;
         let mut by_county = Vec::new();
+        let rule = Self::rule(spec);
+        let r = self.shared.zoning.already_allowed_residual.central;
         for c in s.counties() {
             // Per-capita rates only count residents of permit-issuing counties:
             // the outcome is permits, and homes built elsewhere aren't counted.
@@ -315,20 +378,30 @@ impl Assumptions {
                 continue;
             }
             let w = self.county_weight(spec, c, s);
-            raw += total;
-            for (e, b) in effective.iter_mut().zip(&path) {
-                *e += b * w;
+            let a = rule
+                .and_then(|r| crate::zoning::county(&s.abbr, &c.name).map(|z| z.already(r)))
+                .unwrap_or(0.0);
+            if a > 0.0 {
+                zoned_counties += 1;
             }
-            by_county.push((c.name.clone(), total * w));
+            raw += total;
+            for ((e, x), b) in effective.iter_mut().zip(already.iter_mut()).zip(&path) {
+                *e += b * w;
+                *x += b * w * a;
+            }
+            by_county.push((c.name.clone(), total * w * (1.0 - a * (1.0 - r))));
         }
         let eff_total: f64 = effective.iter().sum();
+        let central_total: f64 = by_county.iter().map(|x| x.1).sum();
         by_county.sort_by(|a, b| b.1.total_cmp(&a.1));
         for x in &mut by_county {
-            x.1 /= eff_total.max(f64::MIN_POSITIVE);
+            x.1 /= central_total.max(f64::MIN_POSITIVE);
         }
         Base {
             factor: if raw > 0.0 { eff_total / raw } else { 1.0 },
             effective,
+            already,
+            zoned_counties,
             by_county,
         }
     }
@@ -339,23 +412,28 @@ impl Assumptions {
     fn compute(
         &self,
         spec: &ScenarioSpec,
-        base: &[f64],
+        base: &Base,
         default: Case,
         cases: &BTreeMap<&str, Case>,
         ramp_case: Case,
     ) -> (f64, Vec<f64>) {
         let factor: f64 = self
-            .params_for(spec)
+            .factor_params(spec)
             .iter()
             .map(|(name, p)| p.factor(*cases.get(name).unwrap_or(&default)))
             .product::<f64>();
+        let residual = self
+            .shared
+            .zoning
+            .already_allowed_residual
+            .factor(*cases.get(RESIDUAL).unwrap_or(&default));
         let by_year: Vec<f64> = self
             .shared
             .ramp
             .value(ramp_case)
             .iter()
-            .zip(base)
-            .map(|(r, b)| factor * b * r)
+            .zip(base.effective.iter().zip(&base.already))
+            .map(|(r, (e, a))| factor * (e - a * (1.0 - residual)) * r)
             .collect();
         (by_year.iter().sum(), by_year)
     }
@@ -409,7 +487,8 @@ impl Assumptions {
         let fc = s.forecast_from(&forecasts);
         let mix = fc.mix();
         let base = self.base(spec, s, &forecasts);
-        let eb = &base.effective;
+        let eb = &base;
+        let zoned = base.already.iter().sum::<f64>() > 0.0;
         let none = BTreeMap::new();
         let (low, low_path) = self.compute(spec, eb, Case::Low, &none, Case::Low);
         let (central, central_by_year) =
@@ -419,7 +498,7 @@ impl Assumptions {
         let added = self.added_flow(spec, s, &central_by_year, mix);
 
         let mut sensitivity: Vec<Sensitivity> = self
-            .params_for(spec)
+            .params_for(spec, zoned)
             .iter()
             .map(|(name, p)| {
                 let at = |c: Case| {
@@ -451,6 +530,14 @@ impl Assumptions {
 
         let b = s.baseline_with(cond);
         let baseline = s.flow_for(&fc);
+        // The same base with nothing already allowed: the pre-atlas estimate.
+        let open = Base {
+            effective: base.effective.clone(),
+            already: vec![0.0; base.effective.len()],
+            zoned_counties: 0,
+            factor: base.factor,
+            by_county: Vec::new(),
+        };
         Ok(Estimate {
             scenario: spec.id.clone(),
             label: spec.label.clone(),
@@ -468,6 +555,21 @@ impl Assumptions {
             central_by_year,
             sensitivity,
             exposure_factor: base.factor,
+            zoning: match Self::rule(spec) {
+                Some(rule) if zoned => Some(ZoningEffect {
+                    without_low: self.compute(spec, &open, Case::Low, &none, Case::Low).0,
+                    without_central: self
+                        .compute(spec, &open, Case::Central, &none, Case::Central)
+                        .0,
+                    without_high: self.compute(spec, &open, Case::High, &none, Case::High).0,
+                    rule: rule.describe().into(),
+                    already_allowed: base.already.iter().sum::<f64>()
+                        / base.effective.iter().sum::<f64>().max(f64::MIN_POSITIVE),
+                    counties: base.zoned_counties,
+                    source: crate::zoning::vintage(&s.abbr).unwrap_or_default().into(),
+                }),
+                _ => None,
+            },
             top_counties: base
                 .by_county
                 .into_iter()
@@ -508,6 +610,7 @@ impl Assumptions {
              Added construction starts by year: {starts}\n\
              Added completions by year: {comps}\n\
              {weight}\n\
+             {zoning}\
              Largest county contributions (central): {top}\n\
              Formula: {formula}\n",
             label = e.label,
@@ -546,11 +649,26 @@ impl Assumptions {
                 "multifamily" => format!("County weighting: share of homes in 5+ unit buildings vs. the U.S.; {}'s counties net out to {:.2}x the U.S.", s.name, e.exposure_factor),
                 _ => "County weighting: none (the benchmark applies the same fee cut everywhere).".to_string(),
             },
+            zoning = match &e.zoning {
+                Some(z) => format!(
+                    "Current zoning: {rule} are already allowed by right on {pct:.0}% of the base (atlas coverage x share of single-family land, {n} counties); \
+                     the effect there is cut to the residual ({lo} / {c} / {hi}). Without the atlas the central estimate would be {wo}. Source: {src}.\n",
+                    rule = z.rule,
+                    pct = 100.0 * z.already_allowed,
+                    n = z.counties,
+                    lo = crate::engine::pct(self.shared.zoning.already_allowed_residual.low_case),
+                    c = crate::engine::pct(self.shared.zoning.already_allowed_residual.central),
+                    hi = crate::engine::pct(self.shared.zoning.already_allowed_residual.high_case),
+                    src = z.source,
+                    wo = round10(z.without_central),
+                ),
+                None => String::new(),
+            },
             top = e.top_counties.iter().map(|(n, v)| format!("{n} {}", round10(*v))).collect::<Vec<_>>().join(", "),
             formula = spec.formula,
         );
         let mut sources: Vec<&str> = Vec::new();
-        for (_, p) in self.params_for(spec) {
+        for (_, p) in self.params_for(spec, e.zoning.is_some()) {
             for id in &p.sources {
                 if !sources.contains(&id.as_str()) {
                     sources.push(id);
@@ -575,7 +693,7 @@ impl Assumptions {
             ));
         }
         out.push_str("Assumptions (low / central / high; basis; sources):\n");
-        for (name, p) in self.params_for(spec) {
+        for (name, p) in self.params_for(spec, e.zoning.is_some()) {
             out.push_str(&format!(
                 "  - {name} = {} / {} / {} {} ({}; {}): {}\n",
                 p.display(p.low_case),
@@ -630,7 +748,7 @@ impl Assumptions {
             })
         };
         let mut assumptions: Vec<serde_json::Value> = self
-            .params_for(spec)
+            .params_for(spec, e.zoning.is_some())
             .into_iter()
             .map(|(n, p)| row(n, p))
             .collect();
@@ -647,7 +765,7 @@ impl Assumptions {
             "rationale": r.rationale,
         }));
         let mut sources: Vec<&str> = Vec::new();
-        for (_, p) in self.params_for(spec) {
+        for (_, p) in self.params_for(spec, e.zoning.is_some()) {
             for id in &p.sources {
                 if !sources.contains(&id.as_str()) {
                     sources.push(id);
@@ -669,6 +787,13 @@ impl Assumptions {
                 _ => "Every county gets the same proportional effect, because the fee cut applies everywhere.",
             },
             "exposure_factor": e.exposure_factor,
+            "zoning": e.zoning.as_ref().map(|z| json!({
+                "rule": z.rule,
+                "already_allowed": z.already_allowed,
+                "counties": z.counties,
+                "source": z.source,
+                "note": format!("Current zoning already allows {} by right on about {:.0}% of the land this reform touches here, so the effect there is cut to a residual.", z.rule, 100.0 * z.already_allowed),
+            })),
             "sensitivity": e.sensitivity.iter().map(|x| json!({"label": x.label, "low": x.low.round(), "high": x.high.round()})).collect::<Vec<_>>(),
             "assumptions": assumptions,
             "evidence": sources,
@@ -1047,6 +1172,74 @@ mod tests {
             "{text}"
         );
         assert!(text.contains("adu_rate_per_100k = 26 / 40 / 81"));
+    }
+
+    #[test]
+    fn zoning_atlas_cuts_the_effect_where_the_rule_is_already_allowed() {
+        let s = state::find("MT").unwrap();
+        let spec = a().scenario("adu").unwrap();
+        let e = a().estimate("adu", s).unwrap();
+        // Montana (MIT atlas, always built). Per permit-issuing county: pop/100k x weight x (1 - already x (1 - 0.25)),
+        // then 40 per 100k x (1 - 0.15) x 0.75 x (0.4+0.7+1+1+1).
+        let base: f64 = s
+            .counties()
+            .into_iter()
+            .filter(|c| c.permit_issuing)
+            .map(|c| {
+                let already = crate::zoning::county("MT", &c.name)
+                    .map_or(0.0, |z| z.already(crate::zoning::Rule::Adu));
+                c.population.unwrap_or(0) as f64 / 100_000.0
+                    * a().county_weight(spec, c, s)
+                    * (1.0 - already * 0.75)
+            })
+            .sum();
+        let expected = 40.0 * base * 0.85 * 0.75 * 4.1;
+        assert!(
+            (e.central - expected).abs() < 1e-6,
+            "{} vs {expected}",
+            e.central
+        );
+        let z = e.zoning.as_ref().expect("MT has an atlas");
+        assert!(z.already_allowed > 0.0 && z.already_allowed < 1.0);
+        // Without the atlas: the published formula with headroom 1.
+        let open: f64 = s
+            .counties()
+            .into_iter()
+            .filter(|c| c.permit_issuing)
+            .map(|c| c.population.unwrap_or(0) as f64 / 100_000.0 * a().county_weight(spec, c, s))
+            .sum::<f64>()
+            * 40.0
+            * 0.85
+            * 0.75
+            * 4.1;
+        assert!((z.without_central - open).abs() < 1e-6);
+        assert!(z.without_low >= e.low && z.without_high >= e.high);
+        assert!(e.sensitivity.iter().any(|x| x.assumption == RESIDUAL));
+        let text = a().explain(&e, s);
+        assert!(text.contains("Current zoning: ADUs are already allowed by right"));
+        assert!(
+            text.contains("cut to the residual (0% / 25% / 50%)"),
+            "{text}"
+        );
+        assert!(text.contains("already_allowed_residual = 0% / 25% / 50%"));
+        // Hawaii allows ADUs almost everywhere, so its residual matters most.
+        let hi = a().estimate("adu", state::find("HI").unwrap()).unwrap();
+        assert!(hi.zoning.as_ref().unwrap().already_allowed > z.already_allowed);
+        // Massachusetts's atlas states no license, so it is a default feature.
+        let ma = a().estimate("adu", state::find("MA").unwrap()).unwrap();
+        assert_eq!(ma.zoning.is_some(), cfg!(feature = "ma-zoning-atlas"));
+        // States without an atlas, and scenarios without a zoning rule, are unchanged.
+        for (st, id) in [
+            ("PA", "adu"),
+            ("MA", "tod"),
+            ("MA", "fees"),
+            ("HI", "parking"),
+        ] {
+            let e = a().estimate(id, state::find(st).unwrap()).unwrap();
+            assert!(e.zoning.is_none(), "{st} {id}");
+            assert!(e.sensitivity.iter().all(|x| x.assumption != RESIDUAL));
+            assert!(!a().explain(&e, state::find(st).unwrap()).contains(RESIDUAL));
+        }
     }
 
     #[test]

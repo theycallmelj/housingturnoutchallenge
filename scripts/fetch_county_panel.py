@@ -48,8 +48,11 @@ BPS_COUNTY = "https://www2.census.gov/econ/bps/County/co{year}a.txt"
 PEP_2020 = "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020-alldata.csv"
 PEP_2025 = "https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/co-est2025-alldata.csv"
 FHFA_COUNTY = "https://www.fhfa.gov/hpi/download/annual/hpi_at_county.xlsx"
-TREASURY = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/"
-            "{year}/all?type=daily_treasury_yield_curve&field_tdr_date_value={year}&page&_format=csv")
+# Treasury retired its per-year CSV query URL (404 from 2026-12). The rebuilt site
+# serves static archives: one file for 1990-2023 and one file per year after.
+TREASURY_ARCHIVE = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/"
+TREASURY_FILES = {"par-yield-curve-rates-1990-2023.csv": range(1990, 2024)} | {
+    f"par-yield-curve-rates-{y}.csv": [y] for y in YEARS if y >= 2024}
 
 STATES = {
     "01", "02", "04", "05", "06", "08", "09", "10", "11", "12", "13", "15", "16", "17", "18", "19", "20",
@@ -78,6 +81,27 @@ def fetch(url: str, name: str) -> bytes:
     data = path.read_bytes()
     checksums.append((name, hashlib.sha256(data).hexdigest()))
     return data
+
+
+def treasury_10y_by_year(files: dict[str, str]) -> dict[int, list[float]]:
+    """Daily 10-year par yields grouped by calendar year, from Treasury archive
+    CSVs (Date as MM/DD/YYYY; header case varies by file). A date in two files must agree; missing values
+    ("", "N/A") are skipped."""
+    seen: dict[str, float] = {}
+    for text in files.values():
+        for raw in csv.DictReader(io.StringIO(text)):
+            r = {k.strip().lower(): val for k, val in raw.items() if k}  # 1990-2023 file uses "date", "10 yr"
+            v = (r.get("10 yr") or "").strip()
+            if v in ("", "N/A"):
+                continue
+            d = r["date"].strip()
+            if d in seen and seen[d] != float(v):
+                raise SystemExit(f"Treasury archives disagree on {d}: {seen[d]} vs {v}")
+            seen[d] = float(v)
+    out: dict[int, list[float]] = {}
+    for d, v in seen.items():
+        out.setdefault(int(d[-4:]), []).append(v)
+    return out
 
 
 def main() -> int:
@@ -153,9 +177,10 @@ def main() -> int:
 
     # 10-year Treasury: annual average of daily par yields.
     lines = ["year,treasury_10y_pct,days"]
+    by_year = treasury_10y_by_year(
+        {name: fetch(TREASURY_ARCHIVE + name, f"treasury_{name}").decode("utf-8-sig") for name in TREASURY_FILES})
     for y in YEARS:
-        rows = list(csv.DictReader(io.StringIO(fetch(TREASURY.format(year=y), f"treasury_par_yield_{y}.csv").decode("utf-8-sig"))))
-        vals = [float(r["10 Yr"]) for r in rows if r.get("10 Yr") not in (None, "", "N/A")]
+        vals = by_year[y]
         lines.append(f"{y},{sum(vals) / len(vals):.3f},{len(vals)}")
     OUT_NAT.write_text("\n".join(lines) + "\n")
     print(f"wrote {OUT_NAT.relative_to(ROOT)}")

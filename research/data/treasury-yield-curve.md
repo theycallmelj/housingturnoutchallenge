@@ -5,7 +5,7 @@
 | **Name** | Daily Treasury Par Yield Curve Rates (10-year constant maturity) |
 | **Source URL** | https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve |
 | **Publisher** | U.S. Department of the Treasury |
-| **Access method** | One CSV per year from `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/{YEAR}/all?type=daily_treasury_yield_curve&field_tdr_date_value={YEAR}&page&_format=csv`, fetched by [`scripts/fetch_county_panel.py`](../../scripts/fetch_county_panel.py) |
+| **Access method** | Static archive CSVs under `https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/`: `par-yield-curve-rates-1990-2023.csv` for 2010-2023, then `par-yield-curve-rates-{YEAR}.csv` for 2024 onward. Fetched by [`scripts/fetch_county_panel.py`](../../scripts/fetch_county_panel.py). The earlier per-year query URL (`daily-treasury-rates.csv/{YEAR}/all?...&_format=csv`) returns 404 since Treasury rebuilt its site (first seen 2026-12-02); the switch left `national_series.csv` byte-identical. |
 | **Version / vintage used** | 2010-2025 as published on the access date |
 | **Access date** | 2026-11-16 (checksums in `research/data/raw/CHECKSUMS-panel.txt`) |
 | **License / terms** | U.S. government work, public domain |
@@ -19,7 +19,7 @@ Treasury's daily par yields by maturity, from on-the-run Treasury securities. Th
 
 ## Cleaning & transformation steps
 
-1. Read the `10 Yr` column of each year's CSV and drop blank or `N/A` days.
+1. Read the 10-year column (`10 Yr`, or `10 yr` in the 1990-2023 archive) and drop blank or `N/A` days. Group days by the year in `Date`; a date that appears in two archive files must have the same value in both, or the script stops.
 2. Annual average of the daily values, written to `data/derived/national_series.csv` (`year,treasury_10y_pct,days`).
 3. In `agents/src/forecast.rs`, the model uses the year's average and its change from the prior year. Forecast years hold the 2025 average (4.29%), plus any user shift.
 

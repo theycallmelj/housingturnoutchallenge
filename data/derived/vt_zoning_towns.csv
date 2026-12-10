@@ -1,0 +1,257 @@
+geoid,town,county,pop_2024,land_acres,in_atlas,atlas_acres,atlas_to_land
+5000100325,Addison town,Addison County,1351,26616,1,23712,0.891
+5000108575,Bridport town,Addison County,1247,27962,1,26909,0.962
+5000109025,Bristol town,Addison County,3779,25951,1,26320,1.014
+5000116000,Cornwall town,Addison County,1294,18284,1,16109,0.881
+5000126300,Ferrisburgh town,Addison County,2690,30389,1,27879,0.917
+5000128600,Goshen town,Addison County,185,13172,1,4171,0.317
+5000129575,Granville town,Addison County,304,32567,0,0,
+5000131525,Hancock town,Addison County,358,24626,0,0,
+5000139325,Leicester town,Addison County,1018,13335,1,10262,0.769
+5000140075,Lincoln town,Addison County,1379,29191,1,17026,0.583
+5000144350,Middlebury town,Addison County,9214,25108,1,20319,0.809
+5000145550,Monkton town,Addison County,2196,22972,1,22250,0.969
+5000148700,New Haven town,Addison County,1744,26339,1,25676,0.975
+5000153725,Orwell town,Addison County,1255,30221,1,27580,0.913
+5000153950,Panton town,Addison County,666,9907,1,9573,0.966
+5000159650,Ripton town,Addison County,744,31543,1,9301,0.295
+5000162575,Salisbury town,Addison County,1246,18522,1,14121,0.762
+5000165050,Shoreham town,Addison County,1287,27663,1,26774,0.968
+5000170075,Starksboro town,Addison County,1812,29031,1,25888,0.892
+5000174650,Vergennes city,Addison County,2582,1572,1,1449,0.922
+5000176075,Waltham town,Addison County,451,5834,1,5697,0.976
+5000183275,Weybridge town,Addison County,837,10942,1,9312,0.851
+5000183800,Whiting town,Addison County,408,8705,1,7982,0.917
+5000301450,Arlington town,Bennington County,2434,26897,1,26979,1.003
+5000304825,Bennington town,Bennington County,15121,26848,1,27540,1.026
+5000317725,Dorset town,Bennington County,2140,30318,1,30347,1.001
+5000327962,Glastenbury town,Bennington County,7,28424,1,28371,0.998
+5000339025,Landgrove town,Bennington County,172,5667,1,5680,1.002
+5000342850,Manchester town,Bennington County,4462,26851,1,26822,0.999
+5000355000,Peru town,Bennington County,526,23918,1,23949,1.001
+5000357025,Pownal town,Bennington County,3258,29936,1,30045,1.004
+5000358600,Readsboro town,Bennington County,696,23123,1,23183,1.003
+5000361000,Rupert town,Bennington County,691,28637,1,12029,0.42
+5000362875,Sandgate town,Bennington County,382,27038,1,27039,1.0
+5000363175,Searsburg town,Bennington County,125,13622,0,0,
+5000363550,Shaftsbury town,Bennington County,3593,27514,1,27514,1.0
+5000369775,Stamford town,Bennington County,859,25268,1,25305,1.001
+5000371425,Sunderland town,Bennington County,1060,28951,1,29101,1.005
+5000385075,Winhall town,Bennington County,1164,28193,1,28445,1.009
+5000385675,Woodford town,Bennington County,349,30308,1,30363,1.002
+5000502875,Barnet town,Caledonia County,1654,27088,1,27181,1.003
+5000510450,Burke town,Caledonia County,1643,21480,1,21523,1.002
+5000517125,Danville town,Caledonia County,2356,38794,1,37988,0.979
+5000530550,Groton town,Caledonia County,986,34450,1,34531,1.002
+5000531825,Hardwick town,Caledonia County,2968,24490,1,24689,1.008
+5000537900,Kirby town,Caledonia County,587,15805,1,15803,1.0
+5000541725,Lyndon town,Caledonia County,5651,25178,1,25118,0.998
+5000547725,Newark town,Caledonia County,580,23535,0,0,
+5000554400,Peacham town,Caledonia County,716,29877,1,29868,1.0
+5000561525,Ryegate town,Caledonia County,1149,23402,1,23710,1.013
+5000564075,Sheffield town,Caledonia County,684,20965,0,0,
+5000562200,St. Johnsbury town,Caledonia County,7385,23328,1,22711,0.974
+5000569925,Stannard town,Caledonia County,215,8091,1,8065,0.997
+5000571575,Sutton town,Caledonia County,934,24511,1,24580,1.003
+5000575700,Walden town,Caledonia County,959,24718,0,0,
+5000577125,Waterford town,Caledonia County,1305,24502,1,25360,1.035
+5000583500,Wheelock town,Caledonia County,763,25282,0,0,
+5000706550,Bolton town,Chittenden County,1292,26729,1,26747,1.001
+5000710300,Buels gore,Chittenden County,30,3199,1,1142,0.357
+5000710675,Burlington city,Chittenden County,44432,6594,1,4320,0.655
+5000713300,Charlotte town,Chittenden County,3897,26401,1,24249,0.918
+5000714875,Colchester town,Chittenden County,17807,23232,1,19328,0.832
+5000724400,Essex Junction city,Chittenden County,10787,2924,1,2461,0.842
+5000724175,Essex town,Chittenden County,11497,21978,1,19934,0.907
+5000733475,Hinesburg town,Chittenden County,4742,25151,1,21945,0.873
+5000734600,Huntington town,Chittenden County,1936,24466,1,17807,0.728
+5000736700,Jericho town,Chittenden County,5108,22691,1,20231,0.892
+5000745250,Milton town,Chittenden County,10802,33015,1,29855,0.904
+5000759275,Richmond town,Chittenden County,4157,20721,1,19406,0.937
+5000764300,Shelburne town,Chittenden County,8126,15537,1,11668,0.751
+5000766175,South Burlington city,Chittenden County,21713,10518,1,10229,0.972
+5000762050,St. George town,Chittenden County,832,2349,1,2280,0.971
+5000773975,Underhill town,Chittenden County,3123,32778,1,26776,0.817
+5000780350,Westford town,Chittenden County,2109,24910,1,24078,0.967
+5000784475,Williston town,Chittenden County,10091,19507,1,17188,0.881
+5000785150,Winooski city,Chittenden County,8370,884,1,662,0.75
+5000902125,Averill town,Essex County,16,23047,1,23008,0.998
+5000902162,Avery's gore,Essex County,0,11665,1,11643,0.998
+5000906325,Bloomfield town,Essex County,220,25707,0,0,
+5000908725,Brighton town,Essex County,1255,33835,1,33692,0.996
+5000910075,Brunswick town,Essex County,86,15865,1,15743,0.992
+5000911800,Canaan town,Essex County,896,21134,1,21024,0.995
+5000915250,Concord town,Essex County,1149,32822,1,32873,1.002
+5000921250,East Haven town,Essex County,273,23842,0,0,
+5000925975,Ferdinand town,Essex County,19,33830,1,33794,0.999
+5000929125,Granby town,Essex County,79,24780,1,24789,1.0
+5000930775,Guildhall town,Essex County,256,21101,1,21047,0.997
+5000939700,Lemington town,Essex County,87,22675,1,22618,0.997
+5000939775,Lewis town,Essex County,0,24887,1,24848,0.998
+5000941425,Lunenburg town,Essex County,1262,28911,0,0,
+5000942475,Maidstone town,Essex County,208,19645,1,19640,1.0
+5000952750,Norton town,Essex County,157,24569,1,24505,0.997
+5000975175,Victory town,Essex County,71,27491,0,0,
+5000976337,Warner's grant,Essex County,1,2048,1,2044,0.998
+5000976562,Warren's gore,Essex County,2,6062,1,6059,0.999
+5001102500,Bakersfield town,Franklin County,1297,26932,1,26919,1.0
+5001105425,Berkshire town,Franklin County,1598,26682,1,25770,0.966
+5001124050,Enosburgh town,Franklin County,2794,30463,1,29657,0.974
+5001124925,Fairfax town,Franklin County,5372,25433,1,24519,0.964
+5001125225,Fairfield town,Franklin County,2034,43079,1,41995,0.975
+5001126500,Fletcher town,Franklin County,1387,24542,1,24478,0.997
+5001127100,Franklin town,Franklin County,1405,24694,1,24105,0.976
+5001127700,Georgia town,Franklin County,4901,25182,1,24040,0.955
+5001133025,Highgate town,Franklin County,3562,32657,1,28847,0.883
+5001145850,Montgomery town,Franklin County,1220,36063,1,35293,0.979
+5001159125,Richford town,Franklin County,2318,27477,1,27002,0.983
+5001164600,Sheldon town,Franklin County,2184,24730,1,24845,1.005
+5001161675,St. Albans city,Franklin County,7031,1251,1,1613,1.289
+5001161750,St. Albans town,Franklin County,7109,23765,1,22682,0.954
+5001171725,Swanton town,Franklin County,6854,30863,1,25896,0.839
+5001300860,Alburgh town,Grand Isle County,2168,18625,0,0,
+5001329275,Grand Isle town,Grand Isle County,2162,10505,1,9831,0.936
+5001335875,Isle La Motte town,Grand Isle County,498,5046,0,0,
+5001350650,North Hero town,Grand Isle County,973,8611,1,7777,0.903
+5001367000,South Hero town,Grand Isle County,1727,9546,1,9290,0.973
+5001504375,Belvidere town,Lamoille County,343,22785,0,0,
+5001511500,Cambridge town,Lamoille County,3685,40283,0,0,
+5001523500,Eden town,Lamoille County,1287,40271,0,0,
+5001523725,Elmore town,Lamoille County,876,24915,1,24944,1.001
+5001535050,Hyde Park town,Lamoille County,2958,24109,1,24921,1.034
+5001537075,Johnson town,Lamoille County,3378,29005,0,0,
+5001546675,Morristown town,Lamoille County,6094,32499,1,32734,1.007
+5001570525,Stowe town,Lamoille County,5292,46372,1,46287,0.998
+5001577425,Waterville town,Lamoille County,667,10038,0,0,
+5001585375,Wolcott town,Lamoille County,1668,24926,1,24002,0.963
+5001707375,Bradford town,Orange County,2844,18982,1,19064,1.004
+5001707600,Braintree town,Orange County,1223,24604,1,24624,1.001
+5001709325,Brookfield town,Orange County,1279,26163,1,26184,1.001
+5001713525,Chelsea town,Orange County,1264,25633,1,25608,0.999
+5001715700,Corinth town,Orange County,1501,30875,0,0,
+5001725675,Fairlee town,Orange County,1033,12779,1,12245,0.958
+5001748175,Newbury town,Orange County,2379,40991,1,40395,0.985
+5001753425,Orange town,Orange County,1080,24760,0,0,
+5001758075,Randolph town,Orange County,4917,30700,1,30737,1.001
+5001770675,Strafford town,Orange County,1103,28214,1,29112,1.032
+5001772400,Thetford town,Orange County,2848,27874,1,28309,1.016
+5001773075,Topsham town,Orange County,1225,31310,0,0,
+5001773675,Tunbridge town,Orange County,1374,28568,0,0,
+5001774950,Vershire town,Orange County,689,23104,1,23091,0.999
+5001776750,Washington town,Orange County,1059,24948,1,24932,0.999
+5001779975,West Fairlee town,Orange County,628,14478,0,0,
+5001784175,Williamstown town,Orange County,3604,25703,0,0,
+5001900475,Albany town,Orleans County,951,24669,0,0,
+5001903550,Barton town,Orleans County,2773,27350,1,28325,1.036
+5001909850,Brownington town,Orleans County,1026,17972,0,0,
+5001913150,Charleston town,Orleans County,995,23748,0,0,
+5001916150,Coventry town,Orleans County,1074,17294,0,0,
+5001916300,Craftsbury town,Orleans County,1309,24960,0,0,
+5001917350,Derby town,Orleans County,4507,31349,1,29576,0.943
+5001928075,Glover town,Orleans County,1096,24037,0,0,
+5001930175,Greensboro town,Orleans County,783,24193,1,24112,0.997
+5001933775,Holland town,Orleans County,627,24276,0,0,
+5001935575,Irasburg town,Orleans County,1214,25774,0,0,
+5001936325,Jay town,Orleans County,539,21706,1,21684,0.999
+5001940525,Lowell town,Orleans County,880,36177,1,36154,0.999
+5001946450,Morgan town,Orleans County,618,19972,1,20025,1.003
+5001948850,Newport city,Orleans County,4333,3749,1,3776,1.007
+5001948925,Newport town,Orleans County,2421,26577,1,26643,1.002
+5001973525,Troy town,Orleans County,1718,23122,1,23280,1.007
+5001980200,Westfield town,Orleans County,520,25543,1,25551,1.0
+5001981700,Westmore town,Orleans County,342,22046,1,23998,1.089
+5002105200,Benson town,Rutland County,965,28084,1,26366,0.939
+5002107750,Brandon town,Rutland County,4116,25430,1,25522,1.004
+5002111950,Castleton town,Rutland County,4455,24923,1,21928,0.88
+5002114350,Chittenden town,Rutland County,1225,46551,0,0,
+5002114500,Clarendon town,Rutland County,2409,20023,1,20122,1.005
+5002116825,Danby town,Rutland County,1284,26588,0,0,
+5002125375,Fair Haven town,Rutland County,2710,11206,1,11143,0.994
+5002134450,Hubbardton town,Rutland County,732,17422,1,15038,0.863
+5002135425,Ira town,Rutland County,369,14248,0,0,
+5002137685,Killington town,Rutland County,1397,30292,1,30564,1.009
+5002144125,Mendon town,Rutland County,1178,24293,1,24281,1.0
+5002144800,Middletown Springs town,Rutland County,791,14528,0,0,
+5002147200,Mount Holly town,Rutland County,1389,31423,0,0,
+5002147425,Mount Tabor town,Rutland County,209,28229,0,0,
+5002154250,Pawlet town,Rutland County,1398,27421,1,27523,1.004
+5002155450,Pittsfield town,Rutland County,502,13106,0,0,
+5002155600,Pittsford town,Rutland County,2891,27704,1,27815,1.004
+5002156875,Poultney town,Rutland County,2995,27237,1,26319,0.966
+5002157250,Proctor town,Rutland County,1712,4745,1,4509,0.95
+5002161225,Rutland city,Rutland County,15565,4834,1,4921,1.018
+5002161300,Rutland town,Rutland County,3918,12195,0,0,
+5002165275,Shrewsbury town,Rutland County,1099,32040,1,31982,0.998
+5002171050,Sudbury town,Rutland County,546,13692,1,13762,1.005
+5002172925,Tinmouth town,Rutland County,554,18298,1,18290,1.0
+5002175925,Wallingford town,Rutland County,2105,27205,1,26765,0.984
+5002177950,Wells town,Rutland County,1208,14299,0,0,
+5002180875,West Haven town,Rutland County,244,17999,1,18324,1.018
+5002182300,West Rutland town,Rutland County,2232,11538,1,11097,0.962
+5002303175,Barre city,Washington County,8304,2552,1,2568,1.006
+5002303250,Barre town,Washington County,8019,19567,1,18766,0.959
+5002305650,Berlin town,Washington County,2876,23066,1,23452,1.017
+5002311125,Cabot town,Washington County,1468,23767,1,24533,1.032
+5002311350,Calais town,Washington County,1668,24276,1,24619,1.014
+5002318550,Duxbury town,Washington County,1444,27499,1,27571,1.003
+5002321925,East Montpelier town,Washington County,2604,20319,1,20442,1.006
+5002325825,Fayston town,Washington County,1408,23364,1,23323,0.998
+5002343600,Marshfield town,Washington County,1563,27719,1,26590,0.959
+5002344500,Middlesex town,Washington County,1814,25274,1,25347,1.003
+5002346000,Montpelier city,Washington County,7915,6437,1,6549,1.017
+5002346225,Moretown town,Washington County,1752,25417,1,25593,1.007
+5002350275,Northfield town,Washington County,5915,28564,1,28577,1.0
+5002355825,Plainfield town,Washington County,1243,13442,1,13469,1.002
+5002360625,Roxbury town,Washington County,674,26688,0,0,
+5002375325,Waitsfield town,Washington County,1880,16479,1,16558,1.005
+5002376525,Warren town,Washington County,1974,25653,1,25635,0.999
+5002376975,Waterbury town,Washington County,5434,30818,1,18751,0.608
+5002385525,Woodbury town,Washington County,929,24142,1,25088,1.039
+5002386125,Worcester town,Washington County,960,24676,0,0,
+5002501900,Athens town,Windham County,390,8930,0,0,
+5002507900,Brattleboro town,Windham County,11975,20516,1,20864,1.017
+5002509475,Brookline town,Windham County,539,8226,0,0,
+5002517875,Dover town,Windham County,1835,22892,1,22589,0.987
+5002518325,Dummerston town,Windham County,1864,19645,1,19762,1.006
+5002528900,Grafton town,Windham County,638,24407,0,0,
+5002530925,Guilford town,Windham County,2107,25309,0,0,
+5002531150,Halifax town,Windham County,760,25419,1,25422,1.0
+5002536175,Jamaica town,Windham County,989,31326,0,0,
+5002540225,Londonderry town,Windham County,1923,22700,1,22239,0.98
+5002543375,Marlboro town,Windham County,1772,25823,1,26019,1.008
+5002548400,Newfane town,Windham County,1649,25447,1,25573,1.005
+5002557700,Putney town,Windham County,2597,17061,1,17057,1.0
+5002560250,Rockingham town,Windham County,4745,26503,1,26883,1.014
+5002565762,Somerset town,Windham County,4,16212,0,0,
+5002570750,Stratton town,Windham County,444,29457,1,29872,1.014
+5002573300,Townshend town,Windham County,1282,27061,0,0,
+5002574800,Vernon town,Windham County,2173,12447,0,0,
+5002576225,Wardsboro town,Windham County,861,18702,1,18741,1.002
+5002581400,Westminster town,Windham County,2980,28816,1,28883,1.002
+5002583950,Whitingham town,Windham County,1351,23526,1,25003,1.063
+5002584700,Wilmington town,Windham County,2292,25888,1,27123,1.048
+5002584850,Windham town,Windham County,457,16700,1,16721,1.001
+5002701300,Andover town,Windsor County,575,18464,1,18471,1.0
+5002702575,Baltimore town,Windsor County,234,3043,1,3044,1.0
+5002702725,Barnard town,Windsor County,997,30742,1,31134,1.013
+5002705800,Bethel town,Windsor County,1916,29118,1,29227,1.004
+5002708275,Bridgewater town,Windsor County,902,31669,0,0,
+5002712250,Cavendish town,Windsor County,1396,25216,0,0,
+5002713675,Chester town,Windsor County,2993,35655,1,35755,1.003
+5002732275,Hartford town,Windsor County,10657,28871,1,29373,1.017
+5002732425,Hartland town,Windsor County,3441,28947,0,0,
+5002741275,Ludlow town,Windsor County,2164,22240,1,20068,0.902
+5002752900,Norwich town,Windsor County,3627,28476,1,28567,1.003
+5002756050,Plymouth town,Windsor County,650,30832,1,31129,1.01
+5002756350,Pomfret town,Windsor County,956,25264,1,25266,1.0
+5002758375,Reading town,Windsor County,684,26301,1,25989,0.988
+5002760100,Rochester town,Windsor County,1087,36381,1,36501,1.003
+5002760850,Royalton town,Windsor County,2747,25840,0,0,
+5002763775,Sharon town,Windsor County,1560,25477,0,0,
+5002769550,Springfield town,Windsor County,9028,31496,1,30609,0.972
+5002770375,Stockbridge town,Windsor County,728,29302,1,29416,1.004
+5002777500,Weathersfield town,Windsor County,2834,27846,1,26484,0.951
+5002783050,West Windsor town,Windsor County,1363,15821,1,15479,0.978
+5002782000,Weston town,Windsor County,628,22638,1,22207,0.981
+5002784925,Windsor town,Windsor County,3522,12421,1,11611,0.935
+5002785975,Woodstock town,Windsor County,3008,28194,1,28324,1.005

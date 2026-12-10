@@ -125,3 +125,18 @@ class StartsSheet(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TreasuryArchives(unittest.TestCase):
+    def test_groups_by_year_across_header_styles(self):
+        import fetch_county_panel as p
+        old = "date,10 yr\n12/29/2023,3.88\n12/28/2023,3.84\n01/02/2023,N/A\n"
+        new = 'Date,"10 Yr"\n01/02/2024,3.95\n12/29/2023,3.88\n'
+        got = p.treasury_10y_by_year({"a.csv": old, "b.csv": new})
+        self.assertEqual(sorted(got[2023]), [3.84, 3.88])  # overlap counted once, N/A skipped
+        self.assertEqual(got[2024], [3.95])
+
+    def test_disagreeing_overlap_fails(self):
+        import fetch_county_panel as p
+        with self.assertRaises(SystemExit):
+            p.treasury_10y_by_year({"a": "date,10 yr\n12/29/2023,3.88\n", "b": "Date,10 Yr\n12/29/2023,3.90\n"})

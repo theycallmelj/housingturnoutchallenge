@@ -1,0 +1,352 @@
+geoid,town,county,pop_2024,land_acres,in_atlas,atlas_acres,atlas_to_land,partial_map
+2500103690,Barnstable Town city,Barnstable County,49831,38354,0,0,,0
+2500107175,Bourne town,Barnstable County,20508,26026,1,12324,0.474,0
+2500107980,Brewster town,Barnstable County,10447,14682,1,16245,1.106,0
+2500112995,Chatham town,Barnstable County,6711,10349,1,6894,0.666,0
+2500116775,Dennis town,Barnstable County,14862,13181,0,0,,0
+2500119295,Eastham town,Barnstable County,5824,8939,1,4508,0.504,0
+2500123105,Falmouth town,Barnstable County,33227,28196,0,0,,0
+2500129020,Harwich town,Barnstable County,13620,13366,1,14451,1.081,0
+2500139100,Mashpee town,Barnstable County,15482,14972,0,0,,0
+2500151440,Orleans town,Barnstable County,6485,9065,1,5760,0.635,0
+2500155500,Provincetown town,Barnstable County,3729,6189,1,776,0.125,1
+2500159735,Sandwich town,Barnstable County,20507,27436,1,15836,0.577,0
+2500170605,Truro town,Barnstable County,2484,13410,1,3981,0.297,1
+2500174385,Wellfleet town,Barnstable County,3645,12662,1,4277,0.338,1
+2500182525,Yarmouth town,Barnstable County,25208,15460,1,15845,1.025,0
+2500300555,Adams town,Berkshire County,7992,14649,0,0,,0
+2500300975,Alford town,Berkshire County,483,7364,1,7095,0.963,0
+2500304545,Becket town,Berkshire County,1922,29482,1,30595,1.038,0
+2500313345,Cheshire town,Berkshire County,3190,17160,1,89,0.005,1
+2500314010,Clarksburg town,Berkshire County,1637,8122,0,0,,0
+2500316180,Dalton town,Berkshire County,6198,13933,0,0,,0
+2500321360,Egremont town,Berkshire County,1375,11947,0,0,,0
+2500324120,Florida town,Berkshire County,673,15590,1,9877,0.634,0
+2500326815,Great Barrington town,Berkshire County,7245,28684,0,0,,0
+2500328180,Hancock town,Berkshire County,740,22838,1,14391,0.63,0
+2500330315,Hinsdale town,Berkshire County,1890,13267,0,0,,0
+2500334340,Lanesborough town,Berkshire County,3004,18466,0,0,,0
+2500334655,Lee town,Berkshire County,5682,16734,0,0,,0
+2500334970,Lenox town,Berkshire County,5072,13579,1,8266,0.609,0
+2500342460,Monterey town,Berkshire County,1085,16918,1,17538,1.037,0
+2500343300,Mount Washington town,Berkshire County,157,14241,1,14339,1.007,0
+2500344385,New Ashford town,Berkshire County,249,8615,1,5240,0.608,0
+2500345420,New Marlborough town,Berkshire County,1503,30007,1,24759,0.825,0
+2500346225,North Adams city,Berkshire County,12492,13022,0,0,,0
+2500351580,Otis town,Berkshire County,1619,22759,1,14973,0.658,0
+2500353050,Peru town,Berkshire County,798,16596,1,16665,1.004,0
+2500353960,Pittsfield city,Berkshire County,43121,25900,0,0,,0
+2500356795,Richmond town,Berkshire County,1405,11972,0,0,,0
+2500359665,Sandisfield town,Berkshire County,984,33153,1,33890,1.022,0
+2500360225,Savoy town,Berkshire County,655,22946,1,23069,1.005,0
+2500361065,Sheffield town,Berkshire County,3324,30343,0,0,,0
+2500367595,Stockbridge town,Berkshire County,1986,14555,0,0,,0
+2500371095,Tyringham town,Berkshire County,419,11926,1,8883,0.745,0
+2500373335,Washington town,Berkshire County,497,24321,1,8443,0.347,1
+2500377990,West Stockbridge town,Berkshire County,1323,11810,0,0,,0
+2500379985,Williamstown town,Berkshire County,9189,29909,0,0,,0
+2500380685,Windsor town,Berkshire County,817,22393,1,13470,0.602,0
+2500500520,Acushnet town,Bristol County,10700,11793,1,12104,1.026,0
+2500502690,Attleboro city,Bristol County,47085,17139,1,12330,0.719,0
+2500505280,Berkley town,Bristol County,6892,10568,1,10933,1.035,0
+2500516425,Dartmouth town,Bristol County,34139,38993,1,39738,1.019,0
+2500516950,Dighton town,Bristol County,8275,14100,1,12335,0.875,0
+2500520100,Easton town,Bristol County,25568,18406,1,11771,0.64,0
+2500522130,Fairhaven town,Bristol County,16005,7924,1,5113,0.645,0
+2500523000,Fall River city,Bristol County,94689,21199,1,11604,0.547,0
+2500525240,Freetown town,Bristol County,9380,22056,1,13576,0.616,0
+2500538225,Mansfield town,Bristol County,24077,12867,1,9154,0.711,0
+2500545000,New Bedford city,Bristol County,101318,12802,1,7400,0.578,0
+2500546598,North Attleborough Town city,Bristol County,31210,12068,1,9350,0.775,0
+2500549970,Norton town,Bristol County,19392,17813,1,10899,0.612,0
+2500556060,Raynham town,Bristol County,15861,13105,1,10108,0.771,0
+2500556375,Rehoboth town,Bristol County,13537,30037,1,24905,0.829,0
+2500560645,Seekonk town,Bristol County,15912,11773,1,9118,0.775,0
+2500562430,Somerset town,Bristol County,18375,5055,1,4067,0.805,0
+2500568750,Swansea town,Bristol County,17537,14515,1,11704,0.806,0
+2500569170,Taunton city,Bristol County,61936,29893,1,21593,0.722,0
+2500577570,Westport town,Bristol County,16705,31885,1,25585,0.802,0
+2500701585,Aquinnah town,Dukes County,451,3412,0,0,,0
+2500713800,Chilmark town,Dukes County,1249,12183,1,9631,0.791,0
+2500721150,Edgartown town,Dukes County,5328,17160,0,0,,0
+2500726325,Gosnold town,Dukes County,62,8439,1,8656,1.026,0
+2500750390,Oak Bluffs town,Dukes County,5407,4664,0,0,,0
+2500769940,Tisbury town,Dukes County,4927,4172,0,0,,0
+2500778235,West Tisbury town,Dukes County,3637,16019,0,0,,0
+2500901185,Amesbury city,Essex County,17617,7867,1,6268,0.797,0
+2500901465,Andover town,Essex County,36927,19722,1,20578,1.043,0
+2500905595,Beverly city,Essex County,43223,9657,1,7206,0.746,0
+2500907420,Boxford town,Essex County,8334,15078,1,15590,1.034,0
+2500916250,Danvers town,Essex County,28590,8499,1,6888,0.81,0
+2500921850,Essex town,Essex County,3760,8936,1,9307,1.042,0
+2500925625,Georgetown town,Essex County,8558,8230,1,5154,0.626,0
+2500926150,Gloucester city,Essex County,30491,16763,1,9350,0.558,0
+2500927620,Groveland town,Essex County,6849,5683,1,3630,0.639,0
+2500927900,Hamilton town,Essex County,7670,9073,1,5774,0.636,0
+2500929405,Haverhill city,Essex County,68291,21143,1,12345,0.584,0
+2500932310,Ipswich town,Essex County,14110,20547,1,9932,0.483,0
+2500934550,Lawrence city,Essex County,89332,4435,1,3107,0.701,0
+2500937490,Lynn city,Essex County,103489,6873,1,3816,0.555,0
+2500937560,Lynnfield town,Essex County,13230,6307,1,4201,0.666,0
+2500937995,Manchester-by-the-Sea town,Essex County,5467,5907,1,3471,0.588,0
+2500938400,Marblehead town,Essex County,20576,2802,1,2119,0.756,0
+2500940430,Merrimac town,Essex County,6810,5439,1,4253,0.782,0
+2500940675,Methuen city,Essex County,54272,14216,1,11343,0.798,0
+2500941095,Middleton town,Essex County,9959,8606,1,6347,0.738,0
+2500943580,Nahant town,Essex County,3338,689,1,435,0.632,0
+2500945175,Newbury town,Essex County,6880,14958,1,6826,0.456,0
+2500945245,Newburyport city,Essex County,19163,5344,1,3349,0.627,0
+2500946365,North Andover town,Essex County,32135,16822,1,10829,0.644,0
+2500952490,Peabody city,Essex County,55418,10391,1,7413,0.713,0
+2500957880,Rockport town,Essex County,7091,4472,1,2943,0.658,0
+2500958405,Rowley town,Essex County,6334,11648,1,7462,0.641,0
+2500959105,Salem city,Essex County,45677,5308,1,3656,0.689,0
+2500959245,Salisbury town,Essex County,9415,9839,1,6389,0.649,0
+2500960015,Saugus town,Essex County,29029,6896,1,4346,0.63,0
+2500968645,Swampscott town,Essex County,15658,1934,1,1475,0.762,0
+2500970150,Topsfield town,Essex County,6620,7615,1,5050,0.663,0
+2500974595,Wenham town,Essex County,4945,4902,1,2955,0.603,0
+2500977150,West Newbury town,Essex County,4680,8606,1,7054,0.82,0
+2501102095,Ashfield town,Franklin County,1685,25596,1,23455,0.916,0
+2501105560,Bernardston town,Franklin County,2109,14970,1,12584,0.841,0
+2501109595,Buckland town,Franklin County,1818,12587,0,0,,0
+2501112505,Charlemont town,Franklin County,1179,16800,0,0,,0
+2501114885,Colrain town,Franklin County,1643,27573,0,0,,0
+2501115200,Conway town,Franklin County,1754,24141,1,21550,0.893,0
+2501116670,Deerfield town,Franklin County,5177,20738,0,0,,0
+2501121780,Erving town,Franklin County,1661,8827,0,0,,0
+2501125730,Gill town,Franklin County,1553,8813,0,0,,0
+2501127060,Greenfield city,Franklin County,17633,13704,0,0,,0
+2501129475,Hawley town,Franklin County,352,19512,1,10964,0.562,0
+2501129650,Heath town,Franklin County,717,15937,0,0,,0
+2501135180,Leverett town,Franklin County,1863,14586,0,0,,0
+2501135285,Leyden town,Franklin County,735,11480,1,0,,1
+2501142040,Monroe town,Franklin County,115,6840,0,0,,0
+2501142285,Montague town,Franklin County,8437,19295,0,0,,0
+2501145490,New Salem town,Franklin County,1023,28645,1,6106,0.213,1
+2501147835,Northfield town,Franklin County,2880,21928,0,0,,0
+2501151265,Orange town,Franklin County,7583,22441,0,0,,0
+2501158335,Rowe town,Franklin County,419,15000,1,13132,0.875,0
+2501161135,Shelburne town,Franklin County,1874,14821,0,0,,0
+2501161905,Shutesbury town,Franklin County,1717,16968,0,0,,0
+2501168400,Sunderland town,Franklin County,3628,9101,0,0,,0
+2501173265,Warwick town,Franklin County,774,23903,1,24106,1.008,0
+2501174525,Wendell town,Franklin County,916,20386,1,9275,0.455,0
+2501179110,Whately town,Franklin County,1626,12899,0,0,,0
+2501300840,Agawam Town city,Hampden County,28749,14926,1,12933,0.866,0
+2501306085,Blandford town,Hampden County,1209,33008,0,0,,0
+2501308470,Brimfield town,Hampden County,3733,22253,0,0,,0
+2501313485,Chester town,Hampden County,1221,23415,0,0,,0
+2501313660,Chicopee city,Hampden County,55381,14660,0,0,,0
+2501319645,East Longmeadow town,Hampden County,16515,8279,0,0,,0
+2501326675,Granville town,Hampden County,1540,27082,1,15059,0.556,0
+2501328075,Hampden town,Hampden County,4964,12551,0,0,,0
+2501330665,Holland town,Hampden County,2581,7861,0,0,,0
+2501330840,Holyoke city,Hampden County,37838,13548,0,0,,0
+2501336300,Longmeadow town,Hampden County,15712,5817,0,0,,0
+2501337175,Ludlow town,Hampden County,21118,17405,0,0,,0
+2501342145,Monson town,Hampden County,8164,28301,0,0,,0
+2501342530,Montgomery town,Hampden County,837,9569,1,7012,0.733,0
+2501352144,Palmer Town city,Hampden County,12388,20209,0,0,,0
+2501358650,Russell town,Hampden County,1640,11183,0,0,,0
+2501365825,Southwick town,Hampden County,9277,19723,0,0,,0
+2501367000,Springfield city,Hampden County,154888,20397,0,0,,0
+2501370045,Tolland town,Hampden County,474,20190,1,11957,0.592,0
+2501372390,Wales town,Hampden County,1828,10081,1,10224,1.014,0
+2501377890,West Springfield Town city,Hampden County,29028,10707,0,0,,0
+2501376030,Westfield city,Hampden County,40403,29608,0,0,,0
+2501379740,Wilbraham town,Hampden County,14663,14108,1,10891,0.772,0
+2501501370,Amherst Town city,Hampshire County,40989,17679,0,0,,0
+2501504825,Belchertown town,Hampshire County,15372,33665,0,0,,0
+2501513590,Chesterfield town,Hampshire County,1174,19743,0,0,,0
+2501516040,Cummington town,Hampshire County,819,14680,1,14758,1.005,0
+2501519365,Easthampton city,Hampshire County,16020,8527,0,0,,0
+2501526290,Goshen town,Hampshire County,942,11073,1,8865,0.801,0
+2501526535,Granby town,Hampshire County,6064,17804,0,0,,0
+2501527690,Hadley town,Hampshire County,5284,14777,0,0,,0
+2501529265,Hatfield town,Hampshire County,3321,10175,0,0,,0
+2501531785,Huntington town,Hampshire County,2071,16841,0,0,,0
+2501540990,Middlefield town,Hampshire County,397,15424,1,15465,1.003,0
+2501546330,Northampton city,Hampshire County,31315,21917,0,0,,0
+2501552560,Pelham town,Hampshire County,1343,16066,0,0,,0
+2501554030,Plainfield town,Hampshire County,649,13519,1,13666,1.011,0
+2501564145,South Hadley town,Hampshire County,18031,11336,0,0,,0
+2501562745,Southampton town,Hampshire County,6181,18015,0,0,,0
+2501572880,Ware town,Hampshire County,10142,22000,0,0,,0
+2501576380,Westhampton town,Hampshire County,1629,17393,0,0,,0
+2501579915,Williamsburg town,Hampshire County,2475,16343,1,12457,0.762,0
+2501582175,Worthington town,Hampshire County,1181,20452,1,15309,0.749,0
+2501700380,Acton town,Middlesex County,24539,12715,1,8878,0.698,0
+2501701605,Arlington town,Middlesex County,47112,3291,1,3521,1.07,0
+2501701955,Ashby town,Middlesex County,3270,15145,1,15392,1.016,0
+2501702130,Ashland town,Middlesex County,19391,7896,1,5428,0.687,0
+2501703005,Ayer town,Middlesex County,9010,5727,1,3652,0.638,0
+2501704615,Bedford town,Middlesex County,14955,8744,1,6247,0.714,0
+2501705070,Belmont town,Middlesex County,27442,2974,1,2068,0.695,0
+2501705805,Billerica town,Middlesex County,42978,16367,1,12552,0.767,0
+2501707350,Boxborough town,Middlesex County,5565,6582,1,6230,0.946,0
+2501709840,Burlington town,Middlesex County,26977,7520,1,5624,0.748,0
+2501711000,Cambridge city,Middlesex County,121186,4094,1,3252,0.794,0
+2501711525,Carlisle town,Middlesex County,5317,9776,1,9932,1.016,0
+2501713135,Chelmsford town,Middlesex County,36953,14325,1,11258,0.786,0
+2501715060,Concord town,Middlesex County,18092,15689,1,10938,0.697,0
+2501717475,Dracut town,Middlesex County,32972,13232,1,13652,1.032,0
+2501717825,Dunstable town,Middlesex County,3500,10532,0,0,,0
+2501721990,Everett city,Middlesex County,51825,2187,1,1535,0.702,0
+2501724960,Framingham city,Middlesex County,73361,16028,1,11893,0.742,0
+2501727480,Groton town,Middlesex County,11580,20976,1,15122,0.721,0
+2501730700,Holliston town,Middlesex County,15347,11939,1,8899,0.745,0
+2501731085,Hopkinton town,Middlesex County,19971,16785,1,12179,0.726,0
+2501731540,Hudson town,Middlesex County,20364,7378,1,5644,0.765,0
+2501735215,Lexington town,Middlesex County,34743,10517,1,6655,0.633,0
+2501735425,Lincoln town,Middlesex County,6996,9106,1,5648,0.62,0
+2501735950,Littleton town,Middlesex County,10495,10576,1,7865,0.744,0
+2501737000,Lowell city,Middlesex County,120418,8711,1,6050,0.695,0
+2501737875,Malden city,Middlesex County,66693,3229,1,2365,0.733,0
+2501738715,Marlborough city,Middlesex County,42169,13353,1,9599,0.719,0
+2501739625,Maynard town,Middlesex County,10820,3335,1,2030,0.609,0
+2501739835,Medford city,Middlesex County,59898,5185,1,2771,0.534,0
+2501740115,Melrose city,Middlesex County,29938,2997,1,1857,0.62,0
+2501743895,Natick town,Middlesex County,37316,9574,1,7204,0.753,0
+2501745560,Newton city,Middlesex County,90700,11410,1,8273,0.725,0
+2501748955,North Reading town,Middlesex County,16379,8420,1,6423,0.763,0
+2501752805,Pepperell town,Middlesex County,11877,14446,1,11770,0.815,0
+2501756130,Reading town,Middlesex County,26041,6385,1,3842,0.602,0
+2501761380,Sherborn town,Middlesex County,4485,10104,1,7528,0.745,0
+2501761590,Shirley town,Middlesex County,7042,10123,1,7075,0.699,0
+2501762535,Somerville city,Middlesex County,82149,2637,1,1755,0.666,0
+2501767665,Stoneham town,Middlesex County,24550,3850,1,1917,0.498,0
+2501768050,Stow town,Middlesex County,7335,11087,1,7064,0.637,0
+2501768260,Sudbury town,Middlesex County,19805,15533,1,10180,0.655,0
+2501769415,Tewksbury town,Middlesex County,31796,13263,1,9777,0.737,0
+2501770360,Townsend town,Middlesex County,9220,20932,1,12502,0.597,0
+2501771025,Tyngsborough town,Middlesex County,12779,10751,1,8777,0.816,0
+2501772215,Wakefield town,Middlesex County,29216,4732,1,3366,0.711,0
+2501772600,Waltham city,Middlesex County,65849,8157,1,6033,0.74,0
+2501773405,Watertown city,Middlesex County,35985,2558,1,1919,0.75,0
+2501773790,Wayland town,Middlesex County,14054,9629,1,6451,0.67,0
+2501776135,Westford town,Middlesex County,25024,19356,1,14614,0.755,0
+2501777255,Weston town,Middlesex County,11827,10765,1,7250,0.673,0
+2501780230,Wilmington town,Middlesex County,23802,10863,1,7814,0.719,0
+2501780510,Winchester town,Middlesex County,23953,3861,0,0,,0
+2501781035,Woburn city,Middlesex County,43895,8097,1,6180,0.763,0
+2501943790,Nantucket town,Nantucket County,14670,29563,0,0,,0
+2502102935,Avon town,Norfolk County,4801,2747,1,1972,0.718,0
+2502104930,Bellingham town,Norfolk County,17998,11739,1,9781,0.833,0
+2502107740,Braintree Town city,Norfolk County,39134,8808,1,5347,0.607,0
+2502109175,Brookline town,Norfolk County,63925,4325,1,3194,0.738,0
+2502111315,Canton town,Norfolk County,25163,11998,1,7571,0.631,0
+2502114640,Cohasset town,Norfolk County,8532,6261,1,3871,0.618,0
+2502116495,Dedham town,Norfolk County,25485,6573,1,4419,0.672,0
+2502117405,Dover town,Norfolk County,6057,9661,1,7263,0.752,0
+2502124820,Foxborough town,Norfolk County,18791,12708,1,8244,0.649,0
+2502125172,Franklin Town city,Norfolk County,33742,17049,1,13849,0.812,0
+2502130455,Holbrook town,Norfolk County,11475,4643,1,3745,0.807,0
+2502139765,Medfield town,Norfolk County,13334,9222,1,5510,0.598,0
+2502139975,Medway town,Norfolk County,13836,7382,1,6036,0.818,0
+2502141515,Millis town,Norfolk County,9338,7701,1,5502,0.714,0
+2502141690,Milton town,Norfolk County,28811,8327,1,5039,0.605,0
+2502144105,Needham town,Norfolk County,32931,7871,1,5280,0.671,0
+2502146050,Norfolk town,Norfolk County,11962,9535,1,7379,0.774,0
+2502150250,Norwood town,Norfolk County,31764,6643,1,4737,0.713,0
+2502154100,Plainville town,Norfolk County,10067,7032,1,5855,0.833,0
+2502155745,Quincy city,Norfolk County,103434,10607,1,4608,0.434,0
+2502156000,Randolph Town city,Norfolk County,35114,6291,1,4355,0.692,0
+2502160785,Sharon town,Norfolk County,18762,14999,1,8859,0.591,0
+2502167945,Stoughton town,Norfolk County,29457,10295,1,7313,0.71,0
+2502172495,Walpole town,Norfolk County,26391,13091,1,9400,0.718,0
+2502174175,Wellesley town,Norfolk County,31242,6413,1,4851,0.756,0
+2502178690,Westwood town,Norfolk County,16533,6964,1,5486,0.788,0
+2502178972,Weymouth Town city,Norfolk County,60159,10730,1,7528,0.702,0
+2502182315,Wrentham town,Norfolk County,12516,13892,1,10347,0.745,0
+2502300170,Abington town,Plymouth County,17090,6374,1,4788,0.751,0
+2502308130,Bridgewater Town city,Plymouth County,29167,17434,1,13050,0.749,0
+2502309000,Brockton city,Plymouth County,105788,13653,1,10616,0.778,0
+2502311665,Carver town,Plymouth County,11817,23876,1,17445,0.731,0
+2502317895,Duxbury town,Plymouth County,16377,15171,1,7979,0.526,0
+2502318455,East Bridgewater town,Plymouth County,14519,11033,1,8358,0.758,0
+2502327795,Halifax town,Plymouth County,7786,10223,1,6847,0.67,0
+2502328285,Hanover town,Plymouth County,14887,9937,1,7210,0.726,0
+2502328495,Hanson town,Plymouth County,10719,9612,1,6577,0.684,0
+2502330210,Hingham town,Plymouth County,24414,14208,1,8384,0.59,0
+2502331645,Hull town,Plymouth County,10278,1838,1,971,0.529,0
+2502333220,Kingston town,Plymouth County,14462,11932,1,8951,0.75,0
+2502333920,Lakeville town,Plymouth County,12262,18942,1,14547,0.768,0
+2502338540,Marion town,Plymouth County,5341,9042,0,0,,0
+2502338855,Marshfield town,Plymouth County,26043,18335,1,10924,0.596,0
+2502339450,Mattapoisett town,Plymouth County,6763,11095,0,0,,0
+2502340850,Middleborough town,Plymouth County,24847,44188,1,30871,0.699,0
+2502350145,Norwell town,Plymouth County,11477,13403,1,9094,0.679,0
+2502352630,Pembroke town,Plymouth County,18428,13943,1,9816,0.704,0
+2502354310,Plymouth town,Plymouth County,66663,61713,1,42024,0.681,0
+2502354415,Plympton town,Plymouth County,2964,9396,1,7320,0.779,0
+2502357600,Rochester town,Plymouth County,5936,21485,1,15319,0.713,0
+2502357775,Rockland town,Plymouth County,17708,6419,1,4796,0.747,0
+2502360330,Scituate town,Plymouth County,19598,11017,1,7218,0.655,0
+2502372985,Wareham town,Plymouth County,23526,22926,1,18112,0.79,0
+2502375260,West Bridgewater town,Plymouth County,7771,9808,1,6436,0.656,0
+2502379530,Whitman town,Plymouth County,15459,4439,1,3362,0.757,0
+2502507000,Boston city,Suffolk County,673458,30938,0,0,,0
+2502513205,Chelsea city,Suffolk County,40245,1420,1,1056,0.744,0
+2502556585,Revere city,Suffolk County,60702,3650,1,2290,0.627,0
+2502581005,Winthrop Town city,Suffolk County,18739,1276,1,656,0.514,0
+2502701885,Ashburnham town,Worcester County,6522,24534,1,18267,0.745,0
+2502702480,Athol town,Worcester County,12105,20670,1,15308,0.741,0
+2502702760,Auburn town,Worcester County,17323,9911,1,8903,0.898,0
+2502703740,Barre town,Worcester County,5631,28382,0,0,,0
+2502705490,Berlin town,Worcester County,3479,8302,0,0,,0
+2502706015,Blackstone town,Worcester County,9374,7111,0,0,,0
+2502706365,Bolton town,Worcester County,5809,12765,1,10097,0.791,0
+2502707525,Boylston town,Worcester County,5064,10277,0,0,,0
+2502709105,Brookfield town,Worcester County,3500,9937,0,0,,0
+2502712715,Charlton town,Worcester County,13606,26995,0,0,,0
+2502714395,Clinton town,Worcester County,15740,3618,0,0,,0
+2502717300,Douglas town,Worcester County,9452,23326,0,0,,0
+2502717685,Dudley town,Worcester County,11984,13333,0,0,,0
+2502718560,East Brookfield town,Worcester County,2237,6313,0,0,,0
+2502723875,Fitchburg city,Worcester County,42145,17807,1,15051,0.845,0
+2502725485,Gardner city,Worcester County,21381,14122,0,0,,0
+2502726430,Grafton town,Worcester County,20352,14594,1,17368,1.19,0
+2502728740,Hardwick town,Worcester County,2722,24705,0,0,,0
+2502728950,Harvard town,Worcester County,7004,16922,1,10543,0.623,0
+2502730560,Holden town,Worcester County,20326,22454,1,9839,0.438,0
+2502730945,Hopedale town,Worcester County,6063,3316,1,2407,0.726,0
+2502731435,Hubbardston town,Worcester County,4433,26279,0,0,,0
+2502734165,Lancaster town,Worcester County,8993,17580,1,13824,0.786,0
+2502734795,Leicester town,Worcester County,11224,14888,1,11765,0.79,0
+2502735075,Leominster city,Worcester County,44209,18447,1,11786,0.639,0
+2502737420,Lunenburg town,Worcester County,12007,16888,1,13697,0.811,0
+2502740255,Mendon town,Worcester County,6441,11370,1,9513,0.837,0
+2502741165,Milford town,Worcester County,30640,9441,0,0,,0
+2502741340,Millbury town,Worcester County,14173,10058,1,8234,0.819,0
+2502741585,Millville town,Worcester County,3187,3112,0,0,,0
+2502745105,New Braintree town,Worcester County,1010,13288,1,11430,0.86,0
+2502747135,North Brookfield town,Worcester County,4797,13612,0,0,,0
+2502746820,Northborough town,Worcester County,15867,11822,1,8436,0.714,0
+2502746925,Northbridge town,Worcester County,16719,11050,1,8939,0.809,0
+2502750670,Oakham town,Worcester County,1914,13325,1,8870,0.666,0
+2502751825,Oxford town,Worcester County,13503,16971,0,0,,0
+2502752420,Paxton town,Worcester County,5043,9401,1,6040,0.642,0
+2502753120,Petersham town,Worcester County,1246,34710,1,15569,0.449,0
+2502753225,Phillipston town,Worcester County,1759,15519,0,0,,0
+2502755395,Princeton town,Worcester County,3597,22676,1,12468,0.55,0
+2502758580,Royalston town,Worcester County,1291,26747,0,0,,0
+2502758825,Rutland town,Worcester County,9637,22480,0,0,,0
+2502761800,Shrewsbury town,Worcester County,39620,13276,1,10585,0.797,0
+2502763165,Southborough town,Worcester County,10569,8966,1,6310,0.704,0
+2502763345,Southbridge Town city,Worcester County,18106,12952,0,0,,0
+2502766105,Spencer town,Worcester County,12090,21025,0,0,,0
+2502767385,Sterling town,Worcester County,8310,19594,1,12068,0.616,0
+2502768155,Sturbridge town,Worcester County,10097,23828,0,0,,0
+2502768610,Sutton town,Worcester County,9599,20745,1,21774,1.05,0
+2502769275,Templeton town,Worcester County,8387,20399,0,0,,0
+2502771480,Upton town,Worcester County,8475,13824,1,10318,0.746,0
+2502771620,Uxbridge town,Worcester County,14703,18936,0,0,,0
+2502773090,Warren town,Worcester County,5086,17622,0,0,,0
+2502773895,Webster town,Worcester County,17817,7909,0,0,,0
+2502775155,West Boylston town,Worcester County,7938,8290,1,4488,0.541,0
+2502775400,West Brookfield town,Worcester County,3917,13104,0,0,,0
+2502775015,Westborough town,Worcester County,22643,13184,1,8509,0.645,0
+2502777010,Westminster town,Worcester County,8509,22682,1,15693,0.692,0
+2502780405,Winchendon town,Worcester County,10587,27530,1,20318,0.738,0
+2502782000,Worcester city,Worcester County,211286,23911,1,18274,0.764,0

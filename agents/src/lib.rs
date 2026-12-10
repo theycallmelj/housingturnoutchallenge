@@ -12,6 +12,7 @@
 //! * [`evals`] — scored eval suite over the panel (offline in CI, live with a key).
 //! * [`web`] — local web UI (`housing-web`) over the model and the panel.
 //! * [`mcp`] — a stdio MCP server exposing the same queries and the panel.
+//! * [`zoning`] — current zoning by county from the state zoning atlases (MA, HI, MT, VT).
 
 pub mod backtest;
 pub mod engine;
@@ -27,3 +28,4 @@ pub mod state;
 pub mod timing;
 pub mod tools;
 pub mod web;
+pub mod zoning;
