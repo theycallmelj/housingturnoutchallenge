@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="528" viewBox="0 0 760 528" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="654" viewBox="0 0 760 654" role="img" aria-labelledby="t d">
 
 <style>
   .bg { fill: #ffffff; }
@@ -22,8 +22,8 @@
   }
 </style>
 <title id="t">How the zoning atlases change the estimates</title>
-<desc id="d">Central five-year estimates of additional homes permitted for ADU and missing-middle reforms in Massachusetts, Hawaii and Montana, before and after adding the zoning atlases.</desc>
-<rect class="bg" width="760" height="528"/>
+<desc id="d">Central five-year estimates of additional homes permitted for ADU and missing-middle reforms in Massachusetts, Hawaii, Montana and Vermont, before and after adding the zoning atlases.</desc>
+<rect class="bg" width="760" height="654"/>
 <text class="title" x="20" y="30">Adding current zoning lowers the ADU and missing-middle estimates</text>
 <text class="sub" x="20" y="50">Additional homes permitted over five years, central estimate. Each state on its own scale.</text>
 <rect x="20" y="64" width="12" height="12" rx="2" class="c1"/><text class="axis" x="38" y="74">Before: no zoning data</text>
@@ -67,6 +67,19 @@
 <path d="M170.0,442.0 h271.8 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-271.8 z" class="c2"/>
 <text class="val" x="451.8" y="454">760</text>
 <text class="axis" x="740" y="446" text-anchor="end">-17%</text>
-<text class="note" x="20" y="498">Where the atlas shows the type already allowed by right, 75% of the effect is removed (central residual 25%).</text>
-<text class="note" x="20" y="516">MA rules are from 2023, before the 2025 statewide ADU law. Sources: MA, HI and MT zoning atlases; MA has no license stated.</text>
+<text class="label" x="20" y="490" style="font-weight:600">Vermont</text>
+<text class="label" x="20" y="520">ADUs</text>
+<path d="M170.0,500.0 h466.0 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-466.0 z" class="c1"/>
+<text class="val" x="646.0" y="512">730</text>
+<path d="M170.0,518.0 h202.5 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-202.5 z" class="c2"/>
+<text class="val" x="382.5" y="530">320</text>
+<text class="axis" x="740" y="522" text-anchor="end">-56%</text>
+<text class="label" x="20" y="570">Missing middle</text>
+<path d="M170.0,550.0 h236.2 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-236.2 z" class="c1"/>
+<text class="val" x="416.2" y="562">370</text>
+<path d="M170.0,568.0 h124.7 a4,4 0 0 1 4,4 v8.0 a4,4 0 0 1 -4,4 h-124.7 z" class="c2"/>
+<text class="val" x="304.7" y="580">200</text>
+<text class="axis" x="740" y="572" text-anchor="end">-46%</text>
+<text class="note" x="20" y="624">Where the atlas shows the type already allowed by right, 75% of the effect is removed (central residual 25%).</text>
+<text class="note" x="20" y="642">MA rules are from 2023, before the 2025 statewide ADU law. Sources: MA, HI, MT and VT zoning atlases; MA has no license stated.</text>
 </svg>

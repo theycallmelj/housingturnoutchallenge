@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Chart: how the zoning atlases change the model's estimates (standard library only).
 
-Runs the scenario model (`housing-model --json`) for Massachusetts, Hawaii and
-Montana and draws, for the ADU and missing-middle scenarios, the central
+Runs the scenario model (`housing-model --json`) for Massachusetts, Hawaii,
+Montana and Vermont and draws, for the ADU and missing-middle scenarios, the central
 five-year estimate without the atlas (the model before zoning data) and with
 it. Writes docs/zoning/model-before-after.svg.
 
@@ -23,7 +23,7 @@ from plot_zoning_status_quo import STYLE, bar  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "zoning" / "model-before-after.svg"
-STATES = [("MA", "Massachusetts"), ("HI", "Hawaii"), ("MT", "Montana")]
+STATES = [("MA", "Massachusetts"), ("HI", "Hawaii"), ("MT", "Montana"), ("VT", "Vermont")]
 SCENARIOS = [("adu", "ADUs"), ("missing_middle", "Missing middle")]
 
 
@@ -58,7 +58,7 @@ def svg(data) -> str:
            f'role="img" aria-labelledby="t d">', STYLE,
            '<title id="t">How the zoning atlases change the estimates</title>',
            '<desc id="d">Central five-year estimates of additional homes permitted for ADU and missing-middle '
-           'reforms in Massachusetts, Hawaii and Montana, before and after adding the zoning atlases.</desc>',
+           'reforms in Massachusetts, Hawaii, Montana and Vermont, before and after adding the zoning atlases.</desc>',
            f'<rect class="bg" width="{W}" height="{H}"/>',
            '<text class="title" x="20" y="30">Adding current zoning lowers the ADU and missing-middle estimates</text>',
            '<text class="sub" x="20" y="50">Additional homes permitted over five years, central estimate. '
@@ -90,7 +90,7 @@ def svg(data) -> str:
     out.append(f'<text class="note" x="20" y="{H - 30}">Where the atlas shows the type already allowed by right, '
                '75% of the effect is removed (central residual 25%).</text>')
     out.append(f'<text class="note" x="20" y="{H - 12}">MA rules are from 2023, before the 2025 statewide ADU law. '
-               'Sources: MA, HI and MT zoning atlases; MA has no license stated.</text>')
+               'Sources: MA, HI, MT and VT zoning atlases; MA has no license stated.</text>')
     out.append("</svg>")
     return "\n".join(out)
 

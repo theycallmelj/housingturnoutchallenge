@@ -4,7 +4,7 @@
 Reads the committed aggregates in data/derived/ and writes two SVGs to
 docs/zoning/:
 
-* status-quo-by-state.svg   MA, HI and MT side by side: share of single-family
+* status-quo-by-state.svg   MA, HI, MT and VT side by side: share of single-family
   land where ADUs, duplexes and 4+ unit buildings are allowed by right, and
   where the minimum lot is large
 * ma-adu-by-county.svg      Massachusetts counties: how ADUs are treated on
@@ -70,37 +70,37 @@ def read(name):
 def by_state() -> str:
     states = [("MA", "Massachusetts (245 of 351 towns)", read("ma_zoning_state.csv")[0], "c1"),
               ("HI", "Hawaii (county-zoned land)", read("hi_zoning_state.csv")[0], "c2"),
-              ("MT", "Montana (62 jurisdictions)", read("mt_zoning_state.csv")[0], "c3")]
+              ("MT", "Montana (62 jurisdictions)", read("mt_zoning_state.csv")[0], "c3"),
+              ("VT", "Vermont (200 of 256 towns)", read("vt_zoning_state.csv")[0], "c4")]
     measures = [
         ("ADUs allowed by right", lambda r: float(r["adu_allowed_of_sf"])),
         ("Duplexes allowed by right", lambda r: float(r["f2_allowed_of_sf"])),
         ("4+ unit buildings allowed by right", lambda r: float(r["f4_allowed_of_sf"])),
         ("Large minimum lot*", lambda r: float(r["minlot_ge_1ac_of_sf"] or r["minlot_large_of_sf"])),
     ]
-    W, left, right, top, bh, gap, group_gap = 760, 150, 70, 96, 16, 2, 26
+    W, left, right, top, bh, gap, group_gap = 760, 150, 70, 116, 16, 2, 26
     plot_w = W - left - right
-    H = top + len(measures) * (3 * (bh + gap) + group_gap + 18) + 40
+    H = top + len(measures) * (len(states) * (bh + gap) + group_gap + 18) + 40
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
            f'role="img" aria-labelledby="t d">', STYLE,
            '<title id="t">Zoning status quo by state</title>',
            '<desc id="d">Share of land where single-family homes are allowed on which ADUs, duplexes and 4+ unit '
-           'buildings are allowed by right, and the share with a large minimum lot, for MA, HI and MT.</desc>',
+           'buildings are allowed by right, and the share with a large minimum lot, for MA, HI, MT and VT.</desc>',
            f'<rect class="bg" width="{W}" height="{H}"/>',
            '<text class="title" x="20" y="30">What the zoning atlases show before any reform</text>',
            '<text class="sub" x="20" y="50">Share of land zoned for single-family homes, by area. '
-           'Rules as of 2023 (MA, MT) and 2023-24 (HI).</text>']
-    lx = 20
-    for code, name, _, color in states:  # legend, always present for 3 series
-        out.append(f'<rect x="{lx}" y="64" width="12" height="12" rx="2" class="{color}"/>'
-                   f'<text class="axis" x="{lx + 18}" y="74">{escape(name)}</text>')
-        lx += 18 + 7.2 * len(name) + 22
+           'Rules as of 2023 (MA, MT) and 2023-24 (HI, VT).</text>']
+    for i, (code, name, _, color) in enumerate(states):  # legend: two rows of two
+        lx, ly = 20 + 270 * (i % 2), 64 + 20 * (i // 2)
+        out.append(f'<rect x="{lx}" y="{ly}" width="12" height="12" rx="2" class="{color}"/>'
+                   f'<text class="axis" x="{lx + 18}" y="{ly + 10}">{escape(name)}</text>')
     y = top
     for label, get in measures:
         out.append(f'<text class="label" x="20" y="{y + 12}">{escape(label)}</text>')
         y += 20
         for x_tick in (0, 0.5, 1.0):
             gx = left + plot_w * x_tick
-            out.append(f'<line class="grid" x1="{gx:.1f}" x2="{gx:.1f}" y1="{y - 2}" y2="{y + 3 * (bh + gap)}"/>')
+            out.append(f'<line class="grid" x1="{gx:.1f}" x2="{gx:.1f}" y1="{y - 2}" y2="{y + len(states) * (bh + gap)}"/>')
         for code, _, row, color in states:
             v = get(row)
             w = plot_w * v
@@ -112,8 +112,8 @@ def by_state() -> str:
     for x_tick in (0, 0.5, 1.0):
         out.append(f'<text class="axis" x="{left + plot_w * x_tick:.1f}" y="{y - 8}" text-anchor="middle">'
                    f'{pct(x_tick)}</text>')
-    out.append(f'<text class="note" x="20" y="{H - 14}">*Large lot: at least 1 acre in MA, 0.92 acre in HI, '
-               '0.5 acre in MT (the atlases use different lot-size buckets). Not comparable across states.</text>')
+    out.append(f'<text class="note" x="20" y="{H - 14}">*Large lot: at least 1 acre in MA and VT, 0.92 acre in HI, '
+               '0.5 acre in MT (lot-size buckets differ). Not comparable across states.</text>')
     out.append("</svg>")
     return "\n".join(out)
 

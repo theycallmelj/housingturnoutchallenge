@@ -3,8 +3,8 @@
 //! The ADU and missing-middle benchmarks legalize something on single-family
 //! land. Where a county's zoning already allows it by right, the reform
 //! changes less. This module reads the county aggregates that
-//! `scripts/fetch_zoning_atlas_ma.py` and `scripts/fetch_zoning_atlas_hi_mt.py`
-//! write to `data/derived/` and gives, per county and rule, the
+//! `scripts/fetch_zoning_atlas_ma.py`, `scripts/fetch_zoning_atlas_hi_mt.py` and
+//! `scripts/fetch_zoning_atlas_vt.py` write to `data/derived/` and gives, per county and rule, the
 //! **already-allowed share**:
 //!
 //! ```text
@@ -17,14 +17,14 @@
 //!
 //! Provenance: research/data/zoning-atlas-ma.md (no license or terms stated;
 //! disclosed under the Challenge Team's 2026-11-24 conditions),
-//! research/data/zoning-atlas-hi.md and research/data/zoning-atlas-mt.md
-//! (MIT). Columns: `adu_allowed_of_sf`, `f2_allowed_of_sf`, and the coverage
+//! research/data/zoning-atlas-hi.md, research/data/zoning-atlas-mt.md and
+//! research/data/zoning-atlas-vt.md (MIT). Columns: `adu_allowed_of_sf`, `f2_allowed_of_sf`, and the coverage
 //! column named per state below.
 
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
-/// (state, coverage column, CSV). MA reports towns in the atlas; HI covers its
+/// (state, coverage column, CSV). MA and VT report towns in the atlas; HI covers its
 /// counties fully where mapped; MT's coverage counts only the population of
 /// covered cities, because county zoning districts cover an unknown share of
 /// rural residents (a conservative choice: less of the county counts as covered).
@@ -48,6 +48,11 @@ const SOURCES: &[(&str, &str, &str)] = &[
         "MT",
         "pop_share_in_atlas_cities",
         include_str!("../../data/derived/mt_zoning_counties.csv"),
+    ),
+    (
+        "VT",
+        "pop_share_in_atlas",
+        include_str!("../../data/derived/vt_zoning_counties.csv"),
     ),
 ];
 
@@ -110,6 +115,7 @@ pub fn vintage(state: &str) -> Option<&'static str> {
         "MA" => Some("Massachusetts Zoning Atlas, 2023 rules (Mercatus compilation; no license or terms of use stated)"),
         "HI" => Some("Hawaii Zoning Atlas, 2023-24 rules (MIT)"),
         "MT" => Some("Montana Zoning Atlas, 2023 rules (MIT)"),
+        "VT" => Some("Vermont Zoning Atlas, 2023-24 rules (MIT)"),
         _ => None,
     }
 }
@@ -179,7 +185,7 @@ mod tests {
         }
         // Counties with mapped single-family land in each state.
         let n = |st: &str| all().keys().filter(|k| k.0 == st).count();
-        assert_eq!((n("HI"), n("MT")), (4, 13));
+        assert_eq!((n("HI"), n("MT"), n("VT")), (4, 13, 14));
         let ma = if cfg!(feature = "ma-zoning-atlas") {
             13
         } else {
@@ -202,6 +208,10 @@ mod tests {
         assert!((h.already(Rule::Adu) - 0.937).abs() < 1e-12);
         assert!((h.already(Rule::Duplex) - 1.0).abs() < 1e-12);
         assert!(county("HI", "Kalawao County").is_none());
+        // vt_zoning_counties.csv, Windsor County: 82.59% of people covered,
+        // duplexes by right on 78.74% of single-family land.
+        let w = county("VT", "Windsor County").unwrap();
+        assert!((w.already(Rule::Duplex) - 0.8259 * 0.7874).abs() < 1e-12);
         #[cfg(feature = "ma-zoning-atlas")]
         {
             // ma_zoning_counties.csv, Bristol County: every town covered, ADUs

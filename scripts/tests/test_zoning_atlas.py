@@ -95,9 +95,6 @@ class Summary(unittest.TestCase):
         self.assertIsNone(s["adu_allowed"])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 # --- Shared helpers and the Hawaii/Montana script ---------------------------
 
@@ -217,3 +214,58 @@ class AbbreviatedAtlas(unittest.TestCase):
         self.assertEqual(hm.classify("Missoula (City)", places), "city")
         self.assertEqual(hm.classify("Missoula County (Unincorporated Areas)", places), "county_unincorporated")
         self.assertEqual(hm.classify("RZD - North Lolo", places), "county_zoning_district")
+
+
+# --- Vermont -----------------------------------------------------------------
+
+import fetch_zoning_atlas_vt as vt  # noqa: E402
+
+
+class Vermont(unittest.TestCase):
+    def props(self, **kw):
+        p = {"JXTN": "Town", "COUNTY": "Addison", "DIST_NAME": "R", "District_Type": "Primarily Residential",
+             "OVER": "No", "UT1": "AP", "UT2": "CU", "UT3": "PR", "UT4": "PR", "ADUDP": "Allowed/Conditional",
+             "ADU_Owner_Occupancy_Required": "Yes", "MIN_LOT_1U": 2, "F1F_Min_Parking_Spaces": None}
+        p.update(kw)
+        return p
+
+    def test_treatments_follow_the_atlas_documentation(self):
+        r = vt.district_row(self.props(), 10)
+        self.assertEqual((r["f1_treatment"], r["f2_treatment"], r["f3_treatment"], r["adu_treatment"]),
+                         ("allowed", "hearing", "prohibited", "allowed"))
+        self.assertEqual(vt.district_row(self.props(ADUDP="Not Mentioned"), 1)["adu_treatment"], "nomention")
+        self.assertIsNone(r["f1_minparking"])  # not recorded, not zero
+
+    def test_overlays_duplicates_and_empty_rows_are_left_out(self):
+        rows = [vt.district_row(self.props(), 10), vt.district_row(self.props(OVER="Yes"), 90),
+                vt.district_row(self.props(District_Type="Overlay"), 90), vt.district_row(self.props(UT1=None), 90),
+                vt.district_row(self.props(JXTN="Morristown_Morrisville"), 90)]
+        self.assertEqual(za.summarize(rows)["zoned_acres"], 10)
+
+    def test_towns_match_by_county_and_name(self):
+        towns = [{"town": n, "county": c, "key": vt.name_key(n)} for n, c in (
+            ("Rutland city", "Rutland County"), ("Rutland town", "Rutland County"), ("Warren town", "Washington County"),
+            ("Warren's gore", "Essex County"), ("St. Albans city", "Franklin County"), ("Enosburgh town", "Franklin County"))]
+        def name(j, c):
+            t = vt.match_town(j, c, towns)
+            return t and t["town"]
+        self.assertEqual(name("RutlandCity", "Rutland"), "Rutland city")
+        self.assertIsNone(name("Rutland", "Rutland"))  # ambiguous: never guessed
+        self.assertEqual(name("Warren Gore", "Essex"), "Warren's gore")
+        self.assertEqual(name("Warren", "Washington"), "Warren town")
+        self.assertEqual(name("SaintAlbansCity", "Franklin"), "St. Albans city")
+        self.assertEqual(name("Enosburghfalls", "Franklin"), "Enosburgh town")
+
+    def test_geometry_acres(self):
+        # One square minute of latitude by longitude at the equator is about 1.853 km squared.
+        d = 1 / 60
+        sq = [[0, 0], [d, 0], [d, d], [0, d], [0, 0]]
+        full = za.geometry_acres({"type": "Polygon", "coordinates": [sq]})
+        self.assertAlmostEqual(full, 1853.25 ** 2 / 4046.856, delta=1)
+        h = d / 2
+        hole = [[0, 0], [h, 0], [h, h], [0, h], [0, 0]]
+        self.assertAlmostEqual(za.geometry_acres({"type": "MultiPolygon", "coordinates": [[sq, hole]]}) / full, 0.75, 4)
+        self.assertEqual(za.geometry_acres(None), 0.0)
+
+if __name__ == "__main__":
+    unittest.main()

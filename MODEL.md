@@ -119,7 +119,7 @@ Each scenario is computed per county and summed to the state. Code: [`agents/src
 | 4. Parking reduction | share in 5+ unit buildings ÷ U.S. | minimums bind mostly on multifamily projects |
 | 5. Fee reduction | 1 (none) | the benchmark cuts fees everywhere |
 
-**Step 1b, current zoning (ADUs and missing middle in MA, HI and MT).** Where a state has a zoning atlas in [`data/derived/`](data/derived/), each county's base is also multiplied by its *headroom*:
+**Step 1b, current zoning (ADUs and missing middle in MA, HI, MT and VT).** Where a state has a zoning atlas in [`data/derived/`](data/derived/), each county's base is also multiplied by its *headroom*:
 
 - *already_c* = share of the county's population the atlas covers × share of its single-family land (by area) where the benchmark's housing type is already allowed by right: ADUs for scenario 1, two-family homes for scenario 2. Code: [`agents/src/zoning.rs`](agents/src/zoning.rs).
 - *headroom_c* = 1 − *already_c* × (1 − *residual*). The *residual* (0% / 25% / 50%) is the share of the effect that still happens where the type is already allowed, because the benchmarks go further than "allowed by right" (size, parking, owner-occupancy, up to 6 units).
@@ -131,6 +131,7 @@ Parts of a county the atlas doesn't cover, every other state, and scenarios 3-5 
 | Massachusetts | 27% | 22% | 2023 rules; 245 of 351 towns; no license or terms stated, so behind the default cargo feature `ma-zoning-atlas` (`--no-default-features` drops it) ([provenance](research/data/zoning-atlas-ma.md)) |
 | Hawaii | 92% | 70% | 2023-24 rules; all four zoned counties; MIT ([provenance](research/data/zoning-atlas-hi.md)) |
 | Montana | 27% | 23% | 2023 rules; 62 jurisdictions; MIT; only covered cities' population counts as covered ([provenance](research/data/zoning-atlas-mt.md)) |
+| Vermont | 75% | 62% | 2023-24 rules; 200 of 256 towns; MIT ([provenance](research/data/zoning-atlas-vt.md)) |
 
 **Step 2, state factors.** The state's effective base for each year, Σ *base_c[y]* × *weight_c* × *headroom_c*, is multiplied by the scenario's factors:
 
@@ -200,7 +201,7 @@ Each assumption has a `low_case`, `central`, and `high_case` value, a unit, a **
 | Parking uplift on total permits | 0% / 2% / 5% | Assumption: minimums often don't bind (low); simulated stock effect (high) | `gabbe_pierce_clowers_2020`, `andersson_2016`, `tanrisever_2025`, `sohoni_lee_2026` |
 | Fee-cut uplift on total permits | 0.5% / 2% / 5% | Assumption: land-price capitalization and infrastructure offsets (low); about 5% more projects viable when charges are halved (high) | `cmhc_2026_dev_charges`, `burge_ihlanfeldt_2006_sf`, `ihlanfeldt_shaughnessy_2004`, `skidmore_peddle_1998` |
 | Implementation share (shared) | 50% / 75% / 100% | Team assumption | `lee_millard_ball_manville_2026`, `wielga_2023_cityscape` |
-| Effect still occurring where the type is already allowed (zoning residual; ADU and missing middle in MA, HI, MT) | 0% / 25% / 50% | Team assumption: the atlases record "allowed by right", not whether local rules meet the benchmark | none |
+| Effect still occurring where the type is already allowed (zoning residual; ADU and missing middle in MA, HI, MT, VT) | 0% / 25% / 50% | Team assumption: the atlases record "allowed by right", not whether local rules meet the benchmark | none |
 | County weight bounds (shared) | 0.25-2.5 | Team assumption about exposure, not a measured elasticity | none |
 | Ramp, years 1-5 (shared) | slow / medium / fast build-up | Team assumption | `garcia_2017_adu`, `garcia_alameldin_2023`, `greenaway_mcgrevy_2025_wp017` |
 
@@ -218,7 +219,7 @@ Most values are **team assumptions anchored to studies**, not estimates from the
 - **Economic inputs are coarse.** There are no construction-cost or employment series yet (BLS files couldn't be fetched without supplying contact details), and the interest-rate effect rests on one national series.
 - **County, not tract.** The Building Permits Survey is published for counties and permit-issuing places, not census tracts. Tract-level work would need state or local permit records (see [`research/data/state-local-open-data.md`](research/data/state-local-open-data.md)). The county weight is a proxy for exposure, not parcel-level eligibility.
 - **Response rates aren't state-specific yet.** The county weights capture where each state's housing is exposed to a reform. How strongly each state responds still comes from studies of other places. Estimating state-specific responses (from zoning stringency, market strength, and past reforms) is the next step.
-- **Zoning is only in three states, and only for two scenarios.** For ADUs and missing middle in Massachusetts, Hawaii and Montana, the zoning atlases reduce the effect where the housing type is already allowed by right. Everywhere else the model can't tell whether a state already allows a reform, so states that already do will see less than estimated. The atlases are shares of land area, not parcels, and they are from 2023-24: **Massachusetts's 2025 by-right ADU law is not reflected**, so the Massachusetts ADU estimate is still an upper bound for a reform the state has largely already made. Parcel data with clean licenses are still an open gap.
+- **Zoning is only in four states, and only for two scenarios.** For ADUs and missing middle in Massachusetts, Hawaii, Montana and Vermont, the zoning atlases reduce the effect where the housing type is already allowed by right. Everywhere else the model can't tell whether a state already allows a reform, so states that already do will see less than estimated. The atlases are shares of land area, not parcels, and they are from 2023-24: **Massachusetts's 2025 by-right ADU law is not reflected**, so the Massachusetts ADU estimate is still an upper bound for a reform the state has largely already made. Likewise, Vermont's Act 47 (2023) requires duplexes wherever single-family homes are allowed, which town bylaws in the atlas don't fully show, so its missing-middle estimate is probably still high. Parcel data with clean licenses are still an open gap.
 - **Transit-oriented density rests on a placeholder** for the share of permits near transit.
 - **Scenarios are estimated separately and must not be added.** Parking and transit reforms overlap, and density limits interact (`kulka_sood_chiumenti_2026`).
 - **Timing is regional.** The Survey of Construction has no state detail, so each state uses its Census region's curves. The model says nothing about prices, rents, or affordability.

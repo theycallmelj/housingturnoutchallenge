@@ -1,14 +1,15 @@
 """Shared helpers for the zoning-atlas scripts (standard library only).
 
 Used by fetch_zoning_atlas_ma.py (Massachusetts, Mercatus file, no stated
-license) and fetch_zoning_atlas_hi_mt.py (Hawaii and Montana, MIT-licensed
-GitHub copies). Field meanings follow the Mercatus NZA Data Dictionary; see
+license), fetch_zoning_atlas_hi_mt.py (Hawaii and Montana, MIT-licensed GitHub
+copies) and fetch_zoning_atlas_vt.py (Vermont, MIT). Field meanings follow the Mercatus NZA Data Dictionary; see
 research/data/zoning-atlas-sources.md.
 """
 
 import csv
 import hashlib
 import json
+import math
 import re
 import struct
 import urllib.request
@@ -229,6 +230,27 @@ def point_in_rings(x: float, y: float, rings) -> bool:
             if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
                 inside = not inside
     return inside
+
+
+EARTH_RADIUS_M = 6371007.2  # authalic sphere: equal area with the ellipsoid
+
+
+def geometry_acres(geom: dict | None) -> float:
+    """Area of a lon/lat (Multi)Polygon, for atlases without an acres field.
+    Projects to a cylindrical equal-area plane, then uses the shoelace formula;
+    holes are subtracted."""
+    if not geom:
+        return 0.0
+
+    def ring_area(ring):
+        pts = [(math.radians(p[0]), math.sin(math.radians(p[1]))) for p in ring]
+        x0, y0 = pts[0]  # measure from the first vertex to keep precision
+        pts = [(x - x0, y - y0) for x, y in pts]
+        return abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))) / 2
+
+    polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    unit = sum(ring_area(poly[0]) - sum(ring_area(h) for h in poly[1:]) for poly in polys)
+    return unit * EARTH_RADIUS_M ** 2 * ACRES_PER_SQM
 
 
 def geometry_points(geom: dict, limit: int = 60) -> list[tuple[float, float]]:

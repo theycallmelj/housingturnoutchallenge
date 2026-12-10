@@ -29,6 +29,8 @@ The Census Bureau's annual estimates of resident population, built from the 2020
 
 7. **Hawaii and Montana** ([`scripts/fetch_zoning_atlas_hi_mt.py`](../../scripts/fetch_zoning_atlas_hi_mt.py), accessed 2026-12-02): county totals `https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv` (`SUMLEV` 050, `POPESTIMATE2024`) and sub-county files `sub-est2024_15.csv` and `sub-est2024_30.csv`. From those, keep `SUMLEV` 157 (place part within a county) to count the population of Montana cities covered by the zoning atlas.
 
+8. **Vermont towns** ([`scripts/fetch_zoning_atlas_vt.py`](../../scripts/fetch_zoning_atlas_vt.py), accessed 2026-12-10): sub-county file `sub-est2024_50.csv`, `SUMLEV` 061 (256 county subdivisions), `POPESTIMATE2024`, to measure how much of the population the zoning atlas covers.
+
 ## Known limitations
 
 - These are estimates, and each new vintage revises earlier years. The panel joins two vintages (2010 and 2020 census bases) at 2020, so levels can shift by a few percent at the seam. Using rates and county effects limits the impact.
