@@ -14,7 +14,7 @@ npx --yes @cyclonedx/cdxgen@12.9.0 -t pnpm --spec-version 1.5 --no-recurse -o sb
 | react-dom | 19.3.1 | MIT | Browser rendering |
 | scheduler | 0.28.0 | MIT | React transitive runtime |
 | typescript (+ 20 platform binaries, `@typescript/typescript-*`) | 7.0.2 | Apache-2.0 | Build-time type checking (native compiler) |
-| vite | 7.3.7 | MIT | Local preview and bundling (upgraded from 7.1.12 on 2026-11-15 to fix 20 Dependabot alerts, 6 high) |
+| vite | 7.3.8 | MIT | Local preview and bundling (upgraded from 7.1.12 on 2026-11-15 to fix 20 Dependabot alerts, 6 high; to 7.3.8 on 2026-12-20 to fix a critical dev-server remote code execution alert) |
 | @types/react | 19.3.0 | MIT | Type definitions |
 | @types/react-dom | 19.3.0 | MIT | Type definitions |
 | csstype | 3.2.3 | MIT | Type definitions |
