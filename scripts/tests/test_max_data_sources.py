@@ -79,5 +79,39 @@ class TransitAccess(unittest.TestCase):
         self.assertNotIn("Bus", tr.WHERE)
 
 
+class Retries(unittest.TestCase):
+    def test_server_errors_are_retried_and_client_errors_are_not(self):
+        import io
+        import time
+        import urllib.error
+        import urllib.request
+        import zoning_atlas as za
+        calls = []
+
+        def fake(codes):
+            def urlopen(req, timeout):
+                calls.append(1)
+                code = codes.pop(0)
+                if code != 200:
+                    raise urllib.error.HTTPError(req.full_url, code, "x", {}, io.BytesIO())
+                return io.BytesIO(b'{"ok": true}')
+            return urlopen
+
+        real_open, real_sleep = urllib.request.urlopen, time.sleep
+        time.sleep = lambda s: None
+        try:
+            req = urllib.request.Request("https://example.invalid/q")
+            urllib.request.urlopen = fake([504, 502, 200])
+            self.assertEqual(za._fetch_json(req, timeout=1), {"ok": True})
+            self.assertEqual(len(calls), 3)
+            calls.clear()
+            urllib.request.urlopen = fake([404])
+            with self.assertRaises(urllib.error.HTTPError):
+                za._fetch_json(req, timeout=1)
+            self.assertEqual(len(calls), 1)
+        finally:
+            urllib.request.urlopen, time.sleep = real_open, real_sleep
+
+
 if __name__ == "__main__":
     unittest.main()

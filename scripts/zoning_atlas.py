@@ -85,11 +85,29 @@ def iter_features(fh, chunk: int = 1 << 22):
         buf = buf[end:]
 
 
+def _fetch_json(req: urllib.request.Request, timeout: int, attempts: int = 5) -> dict:
+    """GET/POST JSON, retrying server errors (5xx), rate limits and timeouts with
+    growing waits. Public ArcGIS services time out under load now and then."""
+    import time
+    import urllib.error
+    for i in range(attempts):
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return json.load(resp)
+        except urllib.error.HTTPError as e:
+            if e.code < 500 and e.code != 429 or i == attempts - 1:
+                raise
+        except (TimeoutError, urllib.error.URLError):
+            if i == attempts - 1:
+                raise
+        time.sleep(10 * 2 ** i)
+    raise RuntimeError("unreachable")
+
+
 def arcgis_layer_info(layer_url: str, agent: str = "housing-challenge-zoning/1.0") -> dict:
     """The layer's JSON description (fields, editingInfo.lastEditDate)."""
     req = urllib.request.Request(f"{layer_url}?f=json", headers={"User-Agent": agent})
-    with urllib.request.urlopen(req, timeout=120) as resp:
-        return json.load(resp)
+    return _fetch_json(req, timeout=120)
 
 
 def arcgis_records(layer_url: str, fields: list[str], cache: Path, where: str = "1=1",
@@ -106,8 +124,7 @@ def arcgis_records(layer_url: str, fields: list[str], cache: Path, where: str = 
                 "where": where, "outFields": ",".join(fields), "returnGeometry": "false",
                 "orderByFields": "OBJECTID", "resultOffset": offset, "resultRecordCount": page, "f": "json"})
             req = urllib.request.Request(f"{layer_url}/query?{q}", headers={"User-Agent": agent})
-            with urllib.request.urlopen(req, timeout=300) as resp:
-                data = json.load(resp)
+            data = _fetch_json(req, timeout=300)
             if "error" in data:
                 raise SystemExit(f"{layer_url}: {data['error']}")
             batch = [f["attributes"] for f in data.get("features", [])]
@@ -138,8 +155,7 @@ def arcgis_group_sums(layer_url: str, group_by: list[str], sum_field: str, cache
             req = urllib.request.Request(f"{layer_url}/query", data=q.encode(),
                                          headers={"User-Agent": agent,
                                                   "Content-Type": "application/x-www-form-urlencoded"})
-            with urllib.request.urlopen(req, timeout=600) as resp:
-                data = json.load(resp)
+            data = _fetch_json(req, timeout=600)
             if "error" in data:
                 raise SystemExit(f"{layer_url}: {data['error']}")
             batch = [f["attributes"] for f in data.get("features", [])]
