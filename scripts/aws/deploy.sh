@@ -19,6 +19,18 @@ IMAGE="$REGISTRY/$APP_NAME:$TAG"
 # Build for the machine we're on (Apple silicon and Graviton: ARM64), so no emulation.
 case "$(uname -m)" in arm64|aarch64) PLATFORM=linux/arm64; ARCH=ARM64 ;; *) PLATFORM=linux/amd64; ARCH=X86_64 ;; esac
 
+# Fail fast, before a long image build, if setup.sh hasn't run for this account and region.
+if ! aws ecr describe-repositories --repository-names "$APP_NAME" > /dev/null 2>&1; then
+  echo "No ECR repository '$APP_NAME' in account $ACCOUNT, region $AWS_REGION." >&2
+  echo "Run scripts/aws/setup.sh first, with the same AWS_PROFILE and AWS_REGION as this deploy." >&2
+  exit 1
+fi
+if ! aws iam get-role --role-name "$EXECUTION_ROLE" > /dev/null 2>&1 \
+   || ! aws iam get-role --role-name "$INFRA_ROLE" > /dev/null 2>&1; then
+  echo "The ECS roles ($EXECUTION_ROLE, $INFRA_ROLE) are missing in account $ACCOUNT. Run scripts/aws/setup.sh first." >&2
+  exit 1
+fi
+
 echo "== Building $IMAGE ($PLATFORM)"
 docker build --platform "$PLATFORM" -t "$IMAGE" "$ROOT"
 echo "== Pushing to ECR"

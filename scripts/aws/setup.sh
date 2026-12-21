@@ -78,10 +78,10 @@ role "$DEPLOY_ROLE" "$TRUST"
 aws iam update-assume-role-policy --role-name "$DEPLOY_ROLE" --policy-document "$TRUST"
 POLICY=$(cat <<JSON
 {"Version":"2012-10-17","Statement":[
- {"Sid":"PushImages","Effect":"Allow","Action":["ecr:BatchCheckLayerAvailability","ecr:CompleteLayerUpload","ecr:InitiateLayerUpload","ecr:PutImage","ecr:UploadLayerPart","ecr:BatchGetImage","ecr:DescribeImages"],"Resource":"arn:aws:ecr:$AWS_REGION:$ACCOUNT:repository/$APP_NAME"},
+ {"Sid":"PushImages","Effect":"Allow","Action":["ecr:BatchCheckLayerAvailability","ecr:CompleteLayerUpload","ecr:InitiateLayerUpload","ecr:PutImage","ecr:UploadLayerPart","ecr:BatchGetImage","ecr:DescribeImages","ecr:DescribeRepositories"],"Resource":"arn:aws:ecr:$AWS_REGION:$ACCOUNT:repository/$APP_NAME"},
  {"Sid":"EcrLogin","Effect":"Allow","Action":"ecr:GetAuthorizationToken","Resource":"*"},
  {"Sid":"ExpressService","Effect":"Allow","Action":["ecs:CreateExpressGatewayService","ecs:UpdateExpressGatewayService","ecs:DescribeExpressGatewayService","ecs:ListServices","ecs:DescribeServices","ecs:DescribeClusters","ecs:CreateCluster","ecs:TagResource"],"Resource":"*"},
- {"Sid":"PassRoles","Effect":"Allow","Action":"iam:PassRole","Resource":["arn:aws:iam::$ACCOUNT:role/$EXECUTION_ROLE","arn:aws:iam::$ACCOUNT:role/$INFRA_ROLE"]},
+ {"Sid":"PassRoles","Effect":"Allow","Action":["iam:PassRole","iam:GetRole"],"Resource":["arn:aws:iam::$ACCOUNT:role/$EXECUTION_ROLE","arn:aws:iam::$ACCOUNT:role/$INFRA_ROLE"]},
  {"Sid":"ServiceLinkedRoles","Effect":"Allow","Action":"iam:CreateServiceLinkedRole","Resource":"*"},
  {"Sid":"FindSecret","Effect":"Allow","Action":"secretsmanager:DescribeSecret","Resource":"arn:aws:secretsmanager:$AWS_REGION:$ACCOUNT:secret:$APP_NAME/*"}]}
 JSON
