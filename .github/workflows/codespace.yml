@@ -1,7 +1,8 @@
 name: Codespace setup
 
 # Builds the tool inside the same image as .devcontainer/devcontainer.json,
-# runs its setup commands, and checks that scripts/start.sh serves the UI,
+# runs its setup commands, and checks that scripts/codespace_start.sh (the
+# auto-start terminal) builds the tool and serves the UI,
 # so a judge opening a codespace gets a working app.
 
 on:
@@ -28,19 +29,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Dev container setup (postCreateCommand)
+        run: cargo fetch --manifest-path agents/Cargo.toml
+      - name: scripts/codespace_start.sh builds and serves the UI (offline models, no key)
         run: |
-          cargo build --release --manifest-path agents/Cargo.toml --bins
-          cargo build --release --features llm --manifest-path agents/Cargo.toml --bin housing-web
-      - name: scripts/start.sh serves the UI (offline models, no key)
-        run: |
-          HOUSING_WEB_PORT=8787 scripts/start.sh > start.log 2>&1 &
-          for i in $(seq 1 60); do
+          HOUSING_WEB_PORT=8787 scripts/codespace_start.sh > start.log 2>&1 &
+          for i in $(seq 1 600); do
             curl -sf http://127.0.0.1:8787/api/states > /dev/null && break
             sleep 2
           done
+          sleep 2
           cat start.log
+          grep -q "Step 1/2  Building the tool" start.log
+          grep -q "Step 2/2  Starting the app" start.log
+          grep -q "Ready" start.log
+          grep -q "offline models" start.log
           curl -sf http://127.0.0.1:8787/ | grep -q "How we tested the model"
           curl -sf "http://127.0.0.1:8787/api/compare?state=PA" | grep -q '"baseline"'
           curl -sf "http://127.0.0.1:8787/api/backtest?state=PA" | grep -q '"by_horizon"'
-          grep -q "offline models" start.log
           echo "UI is up"

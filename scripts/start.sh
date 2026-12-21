@@ -34,4 +34,4 @@ else
   echo "Expert panel: offline models (no OPENROUTER_API_KEY set)."
 fi
 echo "Open http://127.0.0.1:${HOUSING_WEB_PORT} (in Codespaces: the Ports tab, port ${HOUSING_WEB_PORT})."
-exec cargo run --quiet --release "${features[@]}" --manifest-path agents/Cargo.toml --bin housing-web
+exec cargo run --quiet --release ${features[@]+"${features[@]}"} --manifest-path agents/Cargo.toml --bin housing-web

@@ -28,10 +28,12 @@ The wait for the models is sped up 8×; the on-screen timer shows real time. The
 
 A codespace is a cloud computer with this repository already set up. Nothing is installed on your machine.
 
+**Direct link:** <https://codespaces.new/theycallmelj/housingturnoutchallenge?quickstart=1>. Open it in a desktop browser while signed in to GitHub (a free personal account works). It goes straight to the "Create new codespace" page, so you don't need to find the Codespaces tab. Codespaces doesn't work on phones, tablets or the GitHub mobile app, and some work or school accounts have it turned off.
+
 1. **Optional: add your OpenRouter API key.** Without one, everything works except that the expert panel uses offline stand-in models instead of live ones. To use live models, get a key at [openrouter.ai/keys](https://openrouter.ai/keys), then either:
    - add it once at [github.com/settings/codespaces](https://github.com/settings/codespaces) under **Codespaces secrets > New secret**, named `OPENROUTER_API_KEY`, with access to this repository; or
    - paste it when the codespace asks for `OPENROUTER_API_KEY` on the creation page (click **Open in GitHub Codespaces** above, then **Change options** if it isn't shown).
-2. **Open the codespace:** click the **Open in GitHub Codespaces** badge above (or **Code > Codespaces > Create codespace on main**).
+2. **Open the codespace:** use the direct link above, the **Open in GitHub Codespaces** badge, or **Code > Codespaces > Create codespace on main**.
 3. **Wait for the first build,** about 5-10 minutes while Rust compiles the tool. Later starts take seconds.
 4. **The app opens by itself** in a new browser tab. If it doesn't, open the **Ports** tab at the bottom of the editor and click the globe icon next to port **8787**. To restart it, run `scripts/start.sh` in the terminal.
 

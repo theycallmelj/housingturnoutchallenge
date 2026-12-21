@@ -12,9 +12,11 @@
       "documentationUrl": "https://openrouter.ai/keys"
     }
   },
-  // Compile both builds up front so the UI starts in seconds.
-  "postCreateCommand": "cargo build --release --manifest-path agents/Cargo.toml --bins && cargo build --release --features llm --manifest-path agents/Cargo.toml --bin housing-web",
-  "postAttachCommand": { "web": "scripts/start.sh" },
+  // Download dependencies while the codespace is created; the compile then
+  // runs in a visible terminal (scripts/codespace_start.sh) that shows each
+  // step, cargo's progress bar, and "Ready" with the app's address.
+  "postCreateCommand": "cargo fetch --manifest-path agents/Cargo.toml",
+  "postAttachCommand": { "web": "scripts/codespace_start.sh" },
   "forwardPorts": [8787],
   "portsAttributes": {
     "8787": { "label": "Housing Policy Lab", "onAutoForward": "openBrowser" }
