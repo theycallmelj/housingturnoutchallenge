@@ -4,7 +4,7 @@ The Official Rules (§7a) list six deliverables, plus the SBOM, data provenance 
 
 | Deliverable | Rule | Status | Where |
 | --- | --- | --- | --- |
-| Interactive tool | Working simulator, not a mockup | **Done.** The web app runs the live model for Massachusetts, New Hampshire, Vermont and Washington, with an expert panel. | `scripts/start.sh` (port 8787); GitHub Codespaces; container (`Dockerfile`); AWS scripts (`scripts/aws/`) |
+| Interactive tool | Working simulator, not a mockup | **Done.** The web app runs the live model for Massachusetts, New Hampshire, Vermont and Washington, with an expert panel. Live on AWS. | <https://ho-aec3454406cf4e35b5edd665c6d6975c.ecs.us-east-1.on.aws>; `scripts/start.sh` (port 8787); GitHub Codespaces; container (`Dockerfile`) |
 | Slide deck | ≤ 30 slides, PDF | **Done.** 19 slides. | [`slide-deck.pdf`](slide-deck.pdf) |
 | Demo video | ≤ 5 minutes, viewable without an account | **Done.** 82 seconds, recorded from the running app with captions. | [`docs/demo/tool-demo.mp4`](../demo/tool-demo.mp4) (`scripts/record_tool_demo.mjs`) |
 | Model & Assumptions Overview | ≤ 25 pages: purpose and scope, assumptions, data and cleaning, methods, limitations, sensitivity, intended users | **Done.** 11 pages, every required section. | [`model-and-assumptions.pdf`](model-and-assumptions.pdf) |
@@ -20,7 +20,6 @@ All three documents are generated from the model by `scripts/build_submission_do
 
 | Item | Why not | What it takes |
 | --- | --- | --- |
-| **A live public web address** for the tool | Deploying needs the team's AWS account. This development environment has no AWS credentials, so `scripts/aws/setup.sh` and `deploy.sh` haven't been run. They passed syntax checks, the container builds and serves the app locally, and the AWS CLI's own help confirms the commands and fields they use. | Run `scripts/aws/setup.sh` then `scripts/aws/deploy.sh` with an AWS admin sign-in ([`docs/deploy/aws.md`](../deploy/aws.md)). |
 | **Demo video on a public video site** | Uploading to YouTube or similar needs the team's account. The MP4 plays in the browser from the public GitHub repository without signing in, once this branch is pushed. | Optional: upload `docs/demo/tool-demo.mp4` to the team's video account. |
 | **Codespaces walkthrough video** | Recording it means signing in to GitHub in the recorder's browser, and Codespaces builds from `main`, which doesn't have the new auto-start terminal yet. | Merge to `main`, then run `scripts/record_codespace_demo.mjs` and sign in when the window opens. |
 | **Written license terms** for the New Hampshire and Washington atlases and confirmation of the transit map's license | Only the publishers can grant these. Until they reply, those sources are disclosed as "no license stated" and each can be switched off at build time. | Replies from Saint Anselm College, WA Commerce and BTS (requests listed in `research/data/zoning-atlas-sources.md`). |

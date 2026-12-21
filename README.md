@@ -12,6 +12,8 @@ Team repository for the [Housing Data and Technology Innovation Challenge](https
 
 The tool covers **Massachusetts, New Hampshire, Vermont and Washington**, the four states with zoning-atlas and measured transit data. It estimates four of the challenge's five benchmark reforms (ADUs, missing middle, transit-oriented density, parking); the development fee reduction isn't modeled because there are no reliable statewide fee data. The baseline model and its back-test still use every state's Census data.
 
+**Try it live: <https://ho-aec3454406cf4e35b5edd665c6d6975c.ecs.us-east-1.on.aws>** (hosted on AWS; no sign-in. The expert panel runs offline models unless you enter the team password or your own OpenRouter key under **AI access**.)
+
 ## Demo
 
 **Tool demo (82 seconds):** [docs/demo/tool-demo.mp4](docs/demo/tool-demo.mp4), the web app on the four states, recorded with `scripts/record_tool_demo.mjs`. The older recording below shows the earlier interface.
