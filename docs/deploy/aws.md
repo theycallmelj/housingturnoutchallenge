@@ -71,7 +71,7 @@ With the team key and no password, every visitor gets the live models on the tea
 
 | Setting | Value | Where |
 | --- | --- | --- |
-| Size | 1 vCPU, 2 GB memory, 1 to 2 tasks | `scripts/aws/deploy.sh` |
+| Size | 0.5 vCPU, 1 GB memory (`TASK_CPU=512`, `TASK_MEMORY=1024`), 1 to 2 tasks | `scripts/aws/config.sh` |
 | Health check | `GET /api/states` | `scripts/aws/deploy.sh` |
 | Port | 8787 (the container listens on all interfaces; only the load balancer can reach it) | `Dockerfile` |
 | Region, names | `AWS_REGION`, `APP_NAME` and the rest | `scripts/aws/config.sh` (or environment variables) |

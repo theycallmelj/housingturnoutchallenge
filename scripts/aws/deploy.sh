@@ -52,7 +52,7 @@ fi
 SECRETS="[$(IFS=,; echo "${SECRETS[*]:-}")]"
 CONTAINER="{\"image\":\"$IMAGE\",\"containerPort\":8787,\"secrets\":$SECRETS}"
 SERVICE_ARN="arn:aws:ecs:$AWS_REGION:$ACCOUNT:service/default/$APP_NAME"
-COMMON=(--primary-container "$CONTAINER" --health-check-path /api/states --cpu 1024 --memory 2048 --cpu-architecture "$ARCH")
+COMMON=(--primary-container "$CONTAINER" --health-check-path /api/states --cpu "$TASK_CPU" --memory "$TASK_MEMORY" --cpu-architecture "$ARCH")
 
 status() { aws ecs describe-express-gateway-service --service-arn "$SERVICE_ARN" --query 'service.status.statusCode' --output text 2> /dev/null || true; }
 if [ "$(status)" = "ACTIVE" ]; then
