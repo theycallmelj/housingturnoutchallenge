@@ -62,7 +62,7 @@ The expert panel's answers come from open-weight models on OpenRouter, billed pe
 | Option | Shown when | Who pays |
 | --- | --- | --- |
 | Offline models | always | nobody (deterministic, no network) |
-| My OpenRouter key | always | the visitor: the key stays in their browser tab (sessionStorage), is sent with each question over HTTPS, is used for that one answer and is never logged or stored by the server |
+| My OpenRouter key | always | the visitor: the key is kept only in the page's memory (never in browser storage), is sent with each question over HTTPS, is used for that one answer and is never logged or stored by the server |
 | Team password | the server has the team key and `HOUSING_PANEL_PASSWORD` | the team, up to `HOUSING_PANEL_DAILY_LIMIT` questions a day in total (default 200) |
 
 With the team key and no password, every visitor gets the live models on the team's account. With a password, visitors without it get the offline models. The numbers on screen come from the model either way; only the panel's written answers change.

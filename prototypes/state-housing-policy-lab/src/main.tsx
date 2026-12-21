@@ -53,12 +53,13 @@ const welcome: ChatMessage = { id: 0, role: 'assistant', text: 'Tell me what you
 type Access = { mode: 'default' | 'own_key' | 'team'; key: string; password: string };
 type PanelInfo = { default: 'live' | 'offline'; own_key: boolean; password: boolean; daily_limit: number | null };
 const ACCESS_KEY = 'state-housing-policy-lab-ai-access';
-/** The key and password stay in this tab only (sessionStorage): gone when it closes. */
+/** Only the chosen mode is remembered (for this tab). The key and password are
+ * never written to browser storage: they live in memory until the page closes. */
 function readAccess(): Access {
-  try { const v = JSON.parse(sessionStorage.getItem(ACCESS_KEY) ?? ''); if (v && typeof v.mode === 'string') return { mode: v.mode, key: v.key ?? '', password: v.password ?? '' }; } catch { /* none saved */ }
+  try { const mode = sessionStorage.getItem(ACCESS_KEY); if (mode === 'default' || mode === 'own_key' || mode === 'team') return { mode, key: '', password: '' }; } catch { /* storage unavailable */ }
   return { mode: 'default', key: '', password: '' };
 }
-function saveAccess(a: Access) { try { sessionStorage.setItem(ACCESS_KEY, JSON.stringify(a)); } catch { /* storage unavailable */ } }
+function saveAccess(a: Access) { try { sessionStorage.setItem(ACCESS_KEY, a.mode); } catch { /* storage unavailable */ } }
 function AccessSettings({ access, setAccess, info }: { access: Access; setAccess: (a: Access) => void; info: PanelInfo | null }) {
   const set = (patch: Partial<Access>) => setAccess({ ...access, ...patch });
   const label = info?.default === 'live' ? 'Server models (free to you)' : 'Offline models (free)';
@@ -69,7 +70,7 @@ function AccessSettings({ access, setAccess, info }: { access: Access; setAccess
     {access.mode === 'own_key' && <input type="password" autoComplete="off" placeholder="sk-or-…" aria-label="Your OpenRouter API key" value={access.key} onChange={e => set({ key: e.target.value })}/>}
     {info?.password && <label><input type="radio" name="ai-access" checked={access.mode === 'team'} onChange={() => set({ mode: 'team' })}/> Team password</label>}
     {access.mode === 'team' && <input type="password" autoComplete="off" placeholder="Password" aria-label="Team password" value={access.password} onChange={e => set({ password: e.target.value })}/>}
-    <span>{access.mode === 'own_key' ? 'Your key stays in this browser tab and is sent with each question over HTTPS. The server uses it for that answer only and never stores it. OpenRouter bills your account.' : access.mode === 'team' ? `Uses the team's OpenRouter key${info?.daily_limit ? `, up to ${info.daily_limit} questions a day in total` : ''}.` : 'Answers from deterministic offline models. Numbers always come from the model, whichever option you choose.'}</span>
+    <span>{access.mode === 'own_key' ? 'Your key is kept only in memory on this page (gone when you close or reload it) and sent with each question over HTTPS. The server uses it for that answer only and never stores it. OpenRouter bills your account.' : access.mode === 'team' ? `Uses the team's OpenRouter key${info?.daily_limit ? `, up to ${info.daily_limit} questions a day in total` : ''}.` : 'Answers from deterministic offline models. Numbers always come from the model, whichever option you choose.'}</span>
   </details>;
 }
 function App() {
