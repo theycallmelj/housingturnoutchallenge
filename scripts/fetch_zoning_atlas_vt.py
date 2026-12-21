@@ -70,7 +70,7 @@ def name_key(name: str) -> tuple[str, str]:
     s = re.sub(r"([a-z])([A-Z])", r"\1 \2", name).replace("_", " ").lower()
     s = re.sub(r"[^a-z ]", "", s)
     s = re.sub(r"^st ", "saint ", re.sub(r"\s+", " ", s).strip())
-    m = re.match(r"(.+) (town|city|gore|grant)$", s)
+    m = re.match(r"(.+) (town|city|gore|grant|township|location|purchase)$", s)
     return (m.group(1), m.group(2)) if m else (s, "")
 
 
@@ -104,14 +104,14 @@ def district_row(p: dict, acres: float) -> dict:
     }
 
 
-def census_towns(gaz_zip: Path, pep_csv: Path) -> list[dict]:
-    """Vermont county subdivisions: county, population, land acres."""
+def census_towns(gaz_zip: Path, pep_csv: Path, state: str = "VT") -> list[dict]:
+    """A state's county subdivisions (Vermont by default): county, population, land acres."""
     with zipfile.ZipFile(gaz_zip) as z:
         text = z.read(z.namelist()[0]).decode("latin-1")
     land = {}
     for line in text.splitlines()[1:]:
         f = [c.strip() for c in line.split("\t")]
-        if f[0] == "VT":
+        if f[0] == state:
             land[f[1]] = int(f[5]) * ACRES_PER_SQM
     counties, towns = {}, []
     rows = list(csv.DictReader(io.StringIO(pep_csv.read_text(encoding="latin-1"))))

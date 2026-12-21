@@ -174,6 +174,15 @@ jobs:
       # MIT-licensed, SHA-256 pinned (research/data/zoning-atlas-vt.md).
       - name: Rebuild Vermont zoning aggregates
         run: python3 scripts/fetch_zoning_atlas_vt.py
+      # Max-data branch sources (no license confirmed; see each provenance
+      # file). Live ArcGIS layers: this step fails when a publisher edits its
+      # data, which is the signal to review and recommit the tables.
+      - name: Rebuild New Hampshire and Washington zoning aggregates
+        run: |
+          python3 scripts/fetch_zoning_atlas_nh.py
+          python3 scripts/fetch_zoning_atlas_wa.py
+      - name: Rebuild measured transit access (NTM stops, Census centers of population)
+        run: python3 scripts/fetch_transit_access.py
       - name: Redraw zoning charts from the rebuilt tables
         run: python3 scripts/plot_zoning_status_quo.py
       - name: Committed tables match

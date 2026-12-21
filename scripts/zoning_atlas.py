@@ -12,6 +12,7 @@ import json
 import math
 import re
 import struct
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -82,6 +83,74 @@ def iter_features(fh, chunk: int = 1 << 22):
             continue
         yield obj
         buf = buf[end:]
+
+
+def arcgis_layer_info(layer_url: str, agent: str = "housing-challenge-zoning/1.0") -> dict:
+    """The layer's JSON description (fields, editingInfo.lastEditDate)."""
+    req = urllib.request.Request(f"{layer_url}?f=json", headers={"User-Agent": agent})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return json.load(resp)
+
+
+def arcgis_records(layer_url: str, fields: list[str], cache: Path, where: str = "1=1",
+                   page: int = 2000, agent: str = "housing-challenge-zoning/1.0") -> tuple[list[dict], str]:
+    """Every record's attributes from an ArcGIS FeatureServer layer, without
+    geometry, paged by OBJECTID. Only the named fields are requested, so fields
+    we don't use (including any personal data) are never downloaded. The
+    combined records are cached as JSON in `cache` and returned with their
+    SHA-256, which changes whenever the publisher edits the layer."""
+    if not cache.exists():
+        records, offset = [], 0
+        while True:
+            q = urllib.parse.urlencode({
+                "where": where, "outFields": ",".join(fields), "returnGeometry": "false",
+                "orderByFields": "OBJECTID", "resultOffset": offset, "resultRecordCount": page, "f": "json"})
+            req = urllib.request.Request(f"{layer_url}/query?{q}", headers={"User-Agent": agent})
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                data = json.load(resp)
+            if "error" in data:
+                raise SystemExit(f"{layer_url}: {data['error']}")
+            batch = [f["attributes"] for f in data.get("features", [])]
+            records += batch
+            if not data.get("exceededTransferLimit") and len(batch) < page:
+                break
+            offset += len(batch)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(records, sort_keys=True))
+    text = cache.read_text()
+    return json.loads(text), hashlib.sha256(text.encode()).hexdigest()
+
+
+def arcgis_group_sums(layer_url: str, group_by: list[str], sum_field: str, cache: Path,
+                      where: str = "1=1", agent: str = "housing-challenge-zoning/1.0") -> tuple[list[dict], str]:
+    """Server-side aggregation: the count and sum of `sum_field` for each
+    combination of `group_by` values. For layers too large to download
+    (hundreds of thousands of polygons). Cached and hashed like
+    arcgis_records."""
+    if not cache.exists():
+        stats = json.dumps([{"statisticType": "count", "onStatisticField": "OBJECTID", "outStatisticFieldName": "n"},
+                            {"statisticType": "sum", "onStatisticField": sum_field, "outStatisticFieldName": "area"}])
+        rows, offset = [], 0
+        while True:
+            q = urllib.parse.urlencode({
+                "where": where, "groupByFieldsForStatistics": ",".join(group_by), "outStatistics": stats,
+                "orderByFields": ",".join(group_by), "resultOffset": offset, "resultRecordCount": 2000, "f": "json"})
+            req = urllib.request.Request(f"{layer_url}/query", data=q.encode(),
+                                         headers={"User-Agent": agent,
+                                                  "Content-Type": "application/x-www-form-urlencoded"})
+            with urllib.request.urlopen(req, timeout=600) as resp:
+                data = json.load(resp)
+            if "error" in data:
+                raise SystemExit(f"{layer_url}: {data['error']}")
+            batch = [f["attributes"] for f in data.get("features", [])]
+            rows += batch
+            if not data.get("exceededTransferLimit") or not batch:
+                break
+            offset += len(batch)
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(rows, sort_keys=True))
+    text = cache.read_text()
+    return json.loads(text), hashlib.sha256(text.encode()).hexdigest()
 
 
 def num(value) -> float | None:
