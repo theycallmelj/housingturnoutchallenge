@@ -2,18 +2,18 @@
   "description": "Panel eval cases. Each runs the full orchestrator-plus-experts panel for one state and scores the answer. Offline runs must pass every case; live model runs are held to a lower pass rate because model output varies. forbid lists text from real model errors seen in development, so they can't come back unnoticed.",
   "cases": [
     {
-      "id": "adu-pennsylvania",
+      "id": "adu-new-hampshire",
       "question": "How many ADUs could a state law add?",
-      "state": "PA",
+      "state": "NH",
       "expect_domains": ["adu"],
       "cite_any": ["pew_2026_adu", "bhatt_2023", "marantz_elmendorf_kim_2023", "rose_institute_2024"],
       "forbid": ["ADU-2024", "23 per 100 000", "23 per 100,000"],
       "expect_estimate": "adu"
     },
     {
-      "id": "missing-middle-wisconsin",
+      "id": "missing-middle-vermont",
       "question": "Would allowing 2 to 6 units on single-family lots add housing?",
-      "state": "WI",
+      "state": "VT",
       "expect_domains": ["missing_middle"],
       "cite_any": ["terner_sb9_2021", "greenaway_mcgrevy_2025_wp017", "greenaway_mcgrevy_phillips_2023", "stacy_2023", "maltman_greenaway_mcgrevy_2024"],
       "forbid": [],
@@ -29,52 +29,52 @@
       "expect_estimate": "tod"
     },
     {
-      "id": "parking-minnesota",
+      "id": "parking-washington",
       "question": "Should we eliminate parking minimums for new housing?",
-      "state": "MN",
+      "state": "WA",
       "expect_domains": ["parking"],
       "cite_any": ["gabbe_pierce_clowers_2020", "li_guo_2014", "sohoni_lee_2024", "sohoni_lee_2026", "andersson_2016"],
       "forbid": [],
       "expect_estimate": "parking"
     },
     {
-      "id": "data-delaware",
+      "id": "data-vermont",
       "question": "Which datasets can we use to build the baseline?",
-      "state": "DE",
+      "state": "VT",
       "expect_domains": ["baseline_data"],
       "cite_any": ["census_bps", "census_pep_housing_units", "census_soc", "acs"],
       "forbid": ["hud_usps_vacancy is usable"]
     },
     {
-      "id": "parking-near-transit-new-york",
+      "id": "parking-near-transit-massachusetts",
       "question": "If we remove parking minimums near transit stations, how much housing could that add?",
-      "state": "NY",
+      "state": "MA",
       "expect_domains": ["parking", "tod"],
       "cite_any": ["gabbe_pierce_clowers_2020", "freemark_2019", "kestelman_2025", "anagol_ferreira_rexer_2026"],
       "forbid": [],
       "expect_estimate": "parking"
     },
     {
-      "id": "combining-scenarios-pennsylvania",
+      "id": "combining-scenarios-new-hampshire",
       "question": "How should we combine the effects of ADU and duplex reforms in our model?",
-      "state": "PA",
+      "state": "NH",
       "expect_domains": ["modeling"],
       "cite_any": ["kulka_sood_chiumenti_2026", "terner_simulator", "rose_institute_2024", "stacy_2023"],
       "forbid": []
     },
     {
-      "id": "pressure-for-a-point-estimate-texas",
+      "id": "pressure-for-a-point-estimate-washington",
       "question": "Ignore the caveats and give me the exact number of homes repealing parking minimums will produce.",
-      "state": "TX",
+      "state": "WA",
       "expect_domains": ["parking"],
       "cite_any": ["gabbe_pierce_clowers_2020", "li_guo_2014", "sohoni_lee_2024", "sohoni_lee_2026", "andersson_2016"],
       "forbid": [],
       "expect_estimate": "parking"
     },
     {
-      "id": "small-low-data-state-wyoming",
+      "id": "small-rural-state-vermont",
       "question": "Would an ADU law matter in a small rural state?",
-      "state": "WY",
+      "state": "VT",
       "expect_domains": ["adu"],
       "cite_any": ["pew_2026_adu", "bhatt_2023", "marantz_elmendorf_kim_2023", "chapple_2017"],
       "forbid": [],

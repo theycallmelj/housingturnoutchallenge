@@ -52,7 +52,7 @@ jobs:
           grep -q "Step 3/3  Starting the app" start.log
           grep -q "Ready" start.log
           grep -q "offline models" start.log
-          curl -sf http://127.0.0.1:8787/ | grep -q "How we tested the model"
-          curl -sf "http://127.0.0.1:8787/api/compare?state=PA" | grep -q '"baseline"'
-          curl -sf "http://127.0.0.1:8787/api/backtest?state=PA" | grep -q '"by_horizon"'
+          curl -sf http://127.0.0.1:8787/ | grep -q "State Housing Policy Lab"
+          curl -sf "http://127.0.0.1:8787/api/compare?state=MA" | grep -q '"baseline"'
+          curl -sf "http://127.0.0.1:8787/api/backtest?state=MA" | grep -q '"by_horizon"'
           echo "UI is up"

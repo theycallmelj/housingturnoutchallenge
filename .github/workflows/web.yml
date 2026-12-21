@@ -38,6 +38,9 @@ jobs:
         run: pnpm test
       - name: Typecheck + production build
         run: pnpm build
+      # housing-web serves agents/web/index.html, generated from this source.
+      - name: Served page matches the React source
+        run: python3 ../../scripts/build_web_ui.py --check
       - name: SBOM matches the lockfile
         run: |
           FETCH_LICENSE=false npx --yes @cyclonedx/cdxgen@12.9.0 -t pnpm --spec-version 1.5 --no-recurse -o "$RUNNER_TEMP/sbom.cdx.json" .

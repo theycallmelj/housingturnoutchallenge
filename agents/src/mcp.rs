@@ -154,7 +154,10 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
         }
         "estimate_scenario" => {
             let model = crate::engine::Assumptions::bundled();
-            match (s("state").and_then(crate::state::find), s("scenario")) {
+            match (
+                s("state").and_then(crate::state::find_in_scope),
+                s("scenario"),
+            ) {
                 (Some(st), Some(sc)) => {
                     match model.estimate_with(sc, st, &crate::forecast::Conditions::from_args(args))
                     {
@@ -168,7 +171,7 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
                 ),
             }
         }
-        "compare_scenarios" => match s("state").and_then(crate::state::find) {
+        "compare_scenarios" => match s("state").and_then(crate::state::find_in_scope) {
             Some(st) => text_result(
                 crate::engine::Assumptions::bundled()
                     .compare_with(st, &crate::forecast::Conditions::from_args(args)),
@@ -179,7 +182,7 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
                 true,
             ),
         },
-        "state_baseline" => match s("state").and_then(crate::state::find) {
+        "state_baseline" => match s("state").and_then(crate::state::find_in_scope) {
             Some(st) => text_result(st.profile(), false),
             None => text_result(
                 "unknown state; use a USPS code like CA or a full name".into(),
@@ -365,7 +368,7 @@ mod tests {
     #[test]
     fn estimate_and_compare_tools_run_the_model() {
         let r = handle(o(), &json!({"jsonrpc": "2.0", "id": 8, "method": "tools/call",
-            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "parking"}}})).unwrap();
+            "params": {"name": "estimate_scenario", "arguments": {"state": "NH", "scenario": "parking"}}})).unwrap();
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
@@ -373,7 +376,7 @@ mod tests {
         let r = handle(
             o(),
             &json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-            "params": {"name": "compare_scenarios", "arguments": {"state": "PA"}}}),
+            "params": {"name": "compare_scenarios", "arguments": {"state": "NH"}}}),
         )
         .unwrap();
         assert!(r["result"]["content"][0]["text"]
@@ -381,7 +384,7 @@ mod tests {
             .unwrap()
             .contains("Transit-oriented density"));
         let r = handle(o(), &json!({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
-            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "rent_control"}}})).unwrap();
+            "params": {"name": "estimate_scenario", "arguments": {"state": "NH", "scenario": "rent_control"}}})).unwrap();
         assert_eq!(r["result"]["isError"], true);
     }
 
@@ -390,13 +393,13 @@ mod tests {
         let r = handle(
             o(),
             &json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call",
-            "params": {"name": "state_baseline", "arguments": {"state": "Wisconsin"}}}),
+            "params": {"name": "state_baseline", "arguments": {"state": "Vermont"}}}),
         )
         .unwrap();
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
-            .contains("Wisconsin (WI)"));
+            .contains("Vermont (VT)"));
     }
 
     #[test]

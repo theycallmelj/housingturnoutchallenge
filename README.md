@@ -10,7 +10,11 @@
 
 Team repository for the [Housing Data and Technology Innovation Challenge](https://housingchallenge.turnout.rocks/handbook.html): open-source tools estimating how state housing policy reforms change housing production against a five-year baseline.
 
+The tool covers **Massachusetts, New Hampshire, Vermont and Washington**, the four states with zoning-atlas and measured transit data. It estimates four of the challenge's five benchmark reforms (ADUs, missing middle, transit-oriented density, parking); the development fee reduction isn't modeled because there are no reliable statewide fee data. The baseline model and its back-test still use every state's Census data.
+
 ## Demo
+
+**Tool demo (82 seconds):** [docs/demo/tool-demo.mp4](docs/demo/tool-demo.mp4), the web app on the four states, recorded with `scripts/record_tool_demo.mjs`. The older recording below shows the earlier interface.
 
 [![Demo of the State Housing Policy Lab web UI](docs/demo/housing-web-demo.gif)](docs/demo/housing-web-demo.mp4)
 
@@ -63,6 +67,10 @@ The panel runs only open-weight models under Apache-2.0, pinned by id in [`agent
 | vLLM or any OpenAI-compatible server | `HOUSING_LLM_HOST=vllm HOUSING_LLM_BASE_URL=http://<server>/v1 HOUSING_MODEL_PROFILE=server scripts/start.sh` | `openai/gpt-oss-120b`, `openai/gpt-oss-20b` ([Hugging Face](https://huggingface.co/openai/gpt-oss-120b)) |
 
 gpt-oss-120b needs about 65 GB of GPU or unified memory (gpt-oss-20b about 14 GB). For smaller machines, the `laptop` and `workstation` profiles use smaller Apache-2.0 models. Answers vary slightly between hosts and runs. The scenario model, the baseline and the back-tests are deterministic and don't use the language models at all.
+
+## Deploy it to AWS
+
+One container on Amazon ECS Express Mode, deployed from your machine (`scripts/aws/deploy.sh`) or from GitHub Actions on every push to `main`. One-time setup is `scripts/aws/setup.sh`. Visitors choose how the AI answers run: free offline models, their own OpenRouter key, or the team's key behind a password. Steps, costs and what has and hasn't been tested: [`docs/deploy/aws.md`](docs/deploy/aws.md).
 
 ## How we tested the model
 

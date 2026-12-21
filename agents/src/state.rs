@@ -566,6 +566,27 @@ pub fn split_state(text: &str) -> (Option<&'static StateBaseline>, String) {
     (state, rest.join("\n").trim().to_string())
 }
 
+/// The states the tool presents: the four the team has zoning-atlas and
+/// measured transit data for (Massachusetts, New Hampshire, Vermont,
+/// Washington). The model and its back-test cover every state; the web API,
+/// MCP tools and expert panel answer only for these.
+pub const IN_SCOPE: [&str; 4] = ["MA", "NH", "VT", "WA"];
+
+/// [`find`], limited to [`IN_SCOPE`].
+pub fn find_in_scope(query: &str) -> Option<&'static StateBaseline> {
+    find(query).filter(|s| IN_SCOPE.contains(&s.abbr.as_str()))
+}
+
+/// The in-scope states, in [`IN_SCOPE`] order.
+pub fn in_scope() -> Vec<&'static StateBaseline> {
+    IN_SCOPE.iter().filter_map(|a| find(a)).collect()
+}
+
+/// Message for a state outside [`IN_SCOPE`].
+pub fn out_of_scope(query: &str) -> String {
+    format!("'{query}' isn't one of the tool's states. It covers Massachusetts (MA), New Hampshire (NH), Vermont (VT) and Washington (WA), the states with zoning and transit data.")
+}
+
 /// Look up by USPS abbreviation, FIPS code or full name (case-insensitive).
 pub fn find(query: &str) -> Option<&'static StateBaseline> {
     let q = query.trim();

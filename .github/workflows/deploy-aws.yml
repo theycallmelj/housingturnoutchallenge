@@ -1,0 +1,44 @@
+name: Deploy to AWS
+
+# Builds the container and deploys it to Amazon ECS Express Mode with
+# scripts/aws/deploy.sh, the same script used for local deploys. Signs in
+# with GitHub OIDC (no AWS keys stored in GitHub). Does nothing until the
+# repository variables from scripts/aws/setup.sh are set; see docs/deploy/aws.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC token for AWS
+
+concurrency:
+  group: deploy-aws
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy to ECS Express Mode
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    # ARM64 runner: builds the ARM64 (Graviton) image natively.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      # Express Mode needs AWS CLI v2.32 or newer.
+      - name: Install the current AWS CLI v2
+        run: |
+          curl -sSfL "https://awscli.amazonaws.com/awscli-exe-linux-aarch64.zip" -o "$RUNNER_TEMP/awscli.zip"
+          unzip -q "$RUNNER_TEMP/awscli.zip" -d "$RUNNER_TEMP"
+          sudo "$RUNNER_TEMP/aws/install" --update
+          aws --version
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Build, push and deploy
+        env:
+          AWS_REGION: ${{ vars.AWS_REGION }}
+        run: scripts/aws/deploy.sh

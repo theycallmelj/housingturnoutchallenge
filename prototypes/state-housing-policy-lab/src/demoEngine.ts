@@ -1,6 +1,6 @@
-/** FICTIONAL UI ARITHMETIC. No empirical coefficients or forecasts. */
+/** The engine behind the interface: the live model (runLiveSimulation). runDemoSimulation is the original fictional fixture, kept for its tests. */
 import { createScenario, policyIds } from './scenario.ts';
-import type { Scenario, DemoResult, Objective, Constraint, SearchPackage } from './scenario.ts';
+import type { Scenario, DemoResult, Objective, Constraint, SearchPackage, PolicyId } from './scenario.ts';
 import { DEMO_FIXTURES as FIX } from './demoFixtures.ts';
 export * from './scenario.ts';
 export * from './demoFixtures.ts';
@@ -32,12 +32,64 @@ export function searchDemoPackages(s: Scenario, target: number, objective: Objec
   }
   return packages.sort((a, b) => a.switches - b.switches || a.result.incremental - b.result.incremental).slice(0, 3);
 }
-/** Replace this adapter with real retrieval and a validated numerical engine later. */
+/** The live model: results from housing-web (/api/compare), cached per state. */
+export interface LiveReform { id: string; low: number; central: number; high: number; completed: { central: number }; details: { zoning: { note: string } | null } }
+export interface LiveCompare { state: { abbr: string; name: string }; baseline: { low: number; central: number; high: number }; scenarios: LiveReform[] }
+const live: Record<string, LiveCompare> = {};
+const MODEL_ID: Record<Exclude<PolicyId, 'fees'>, string> = { adu: 'adu', middle: 'missing_middle', transit: 'tod', parking: 'parking' };
+export const LIVE_STATES: Record<string, string> = { Massachusetts: 'MA', 'New Hampshire': 'NH', Vermont: 'VT', Washington: 'WA' };
+export function setLive(data: LiveCompare) { live[data.state.name] = data; }
+export function hasLive(state: string) { return Boolean(live[state]); }
+export async function loadLive(state: string): Promise<void> {
+  const abbr = LIVE_STATES[state];
+  if (!abbr || live[state]) return;
+  const r = await fetch(`/api/compare?state=${abbr}`);
+  if (!r.ok) throw new Error(`model returned HTTP ${r.status}`);
+  setLive(await r.json());
+}
+const r10 = (n: number) => Math.round(n / 10) * 10;
+/** Benchmark results for the enabled reforms. Each reform is modeled separately;
+ * the package total adds them, an upper bound because the reforms overlap. Custom
+ * settings (2 ADUs, 4 units, other distances) aren't modeled: results stay at the benchmark. */
+export function runLiveSimulation(s: Scenario): DemoResult {
+  const d = live[s.state];
+  if (!d) return { baseline: 0, permitted: 0, incremental: 0, capacity: 0, range: [0, 0], notes: ['Loading results from the model…'] };
+  const on = policyIds.filter(id => s[id].enabled).map(id => d.scenarios.find(r => r.id === MODEL_ID[id as Exclude<PolicyId, 'fees'>])).filter((r): r is LiveReform => Boolean(r));
+  const sum = (f: (r: LiveReform) => number) => on.reduce((t, r) => t + f(r), 0);
+  const incremental = r10(sum(r => r.central));
+  const notes = [
+    ...on.map(r => r.details.zoning?.note).filter((n): n is string => Boolean(n)),
+    on.length > 1 ? 'These reforms are estimated one at a time. The package total adds them together, which overstates it: parking and transit reforms, for example, affect many of the same projects.' : '',
+    s.mode === 'custom' ? 'Custom settings aren\'t modeled yet. Results use each reform\'s challenge benchmark.' : '',
+  ].filter(Boolean);
+  return {
+    baseline: r10(d.baseline.central), permitted: r10(d.baseline.central + sum(r => r.central)), incremental,
+    capacity: r10(sum(r => r.completed.central)), range: [r10(sum(r => r.low)), r10(sum(r => r.high))],
+    notes: notes.length ? notes : ['Turn on a reform to see its result.'],
+  };
+}
+export function searchLivePackages(s: Scenario, target: number, objective: Objective, constraint: Constraint): SearchPackage[] {
+  const packages: SearchPackage[] = [];
+  for (let mask = 1; mask < 1 << policyIds.length; mask++) {
+    const next = createScenario(s.state);
+    policyIds.forEach((key, i) => next[key].enabled = Boolean(mask & (1 << i)));
+    const switches = policyIds.filter(key => next[key].enabled).length;
+    if ((constraint === 'fewer' && switches > 2) || (constraint === 'transit' && !next.transit.enabled)) continue;
+    const result = runLiveSimulation(next);
+    if ((objective === 'capacity' ? result.capacity : result.incremental) >= target) packages.push({ scenario: next, result, switches });
+  }
+  return packages.sort((a, b) => a.switches - b.switches || a.result.incremental - b.result.incremental).slice(0, 3);
+}
 export interface HousingLabAdapter {
   simulate(s: Scenario): DemoResult;
   compare(scenarios: Scenario[]): DemoResult[];
-  retrievePolicy(state: string): { status: 'unconnected'; message: string };
+  retrievePolicy(state: string): { status: 'connected' | 'unconnected'; message: string };
   search(s: Scenario, target: number, objective: Objective, constraint: Constraint): SearchPackage[];
 }
-export const demoAdapter: HousingLabAdapter = { simulate: runDemoSimulation, compare: scenarios => scenarios.map(runDemoSimulation), retrievePolicy: () => ({ status: 'unconnected', message: 'Verified policy data will appear here' }), search: searchDemoPackages };
-
+/** Kept under its original name so the interface code is unchanged; it now runs the live model. */
+export const demoAdapter: HousingLabAdapter = {
+  simulate: runLiveSimulation,
+  compare: scenarios => scenarios.map(runLiveSimulation),
+  retrievePolicy: state => hasLive(state) ? { status: 'connected', message: `Model results for ${state}: Census permits and population, the state's zoning atlas, and measured transit access` } : { status: 'unconnected', message: 'Loading model results…' },
+  search: searchLivePackages,
+};

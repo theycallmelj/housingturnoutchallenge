@@ -7,3 +7,9 @@
 @media(min-width:1051px){.workspace-title,.workspace-toolbar,.shared-context{max-width:calc(69% - 14px)}.workspace-title-actions .assistant-launch{display:none}.assistant-panel{margin-top:-284px;height:calc(100dvh - 165px);min-height:min(640px,calc(100dvh - 70px));max-height:900px}.assistant-panel .chat-messages{min-height:210px}.shared-context{flex-wrap:wrap}.shared-context>div{flex:1;min-width:220px}.shared-context .context-pill{margin-left:36px}.shared-context .text-button{margin-left:auto}.assistant-panel .suggestions>div{max-height:175px}}
 .site-share{font-size:11px;border:1px solid #c6d6ce;color:#406b59;padding:8px 10px;min-height:36px;white-space:nowrap}.site-header{gap:16px}.share-dialog>p{font-size:12px;line-height:1.9;margin:20px 0;color:#587077}.share-dialog input{margin:10px 0 20px;font-size:12px}.share-dialog .demo-note{font-size:11px}.workspace-footer{flex-wrap:wrap}
 @media(max-width:1050px){.site-header .site-share{display:none}}
+.access-settings summary{cursor:pointer}
+.access-settings label{display:flex;align-items:center;gap:6px;margin:6px 0 2px;font-weight:500}
+.access-settings input[type=password]{width:100%;margin:4px 0 6px;padding:6px 8px;border:1px solid var(--border);border-radius:5px;font:inherit;font-size:12px}
+.access-settings span{display:block;margin-top:4px}
+.access-settings label{display:flex!important;flex-direction:row!important;justify-content:flex-start!important;align-items:center;text-align:left;gap:8px}
+.access-settings input[type=radio]{width:auto!important;min-height:0!important;margin:0;flex:none}
