@@ -699,7 +699,7 @@ mod tests {
         assert!(!short.contains("source:"));
     }
 
-    const DOMAINS: &[&str] = &["adu", "fees"];
+    const DOMAINS: &[&str] = &["adu", "parking"];
 
     fn resolve(
         leader: Option<&str>,
@@ -766,7 +766,7 @@ mod tests {
         assert!(resolve(
             Some("qwen3-4b"),
             Some("qwen3-1.7b"),
-            &[("fees", "qwen3-14b")]
+            &[("parking", "qwen3-14b")]
         )
         .is_err());
     }
@@ -843,7 +843,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(plan.experts["adu"].id, "granite-3.3-8b");
-        assert_eq!(plan.experts["fees"].id, "qwen3-8b");
+        assert_eq!(plan.experts["parking"].id, "qwen3-8b");
         assert_eq!(plan.leader.id, "qwen3-32b");
         assert!(resolve(None, None, &[("nope", "qwen3-0.6b")]).is_err());
     }

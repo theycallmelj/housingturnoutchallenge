@@ -1,0 +1,8 @@
+# Only what the build needs goes to the Docker daemon.
+**/target
+**/node_modules
+**/dist
+research/data/raw
+research/papers/pdfs
+**/.env
+.git

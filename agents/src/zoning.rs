@@ -54,6 +54,21 @@ const SOURCES: &[(&str, &str, &str)] = &[
         "pop_share_in_atlas",
         include_str!("../../data/derived/vt_zoning_counties.csv"),
     ),
+    // New Hampshire and Washington publish no license (NH: "informational
+    // only"; WA: Commerce terms of use). Each sits behind its own feature,
+    // on by default on the max-data branch; see zoning-atlas-nh.md and -wa.md.
+    #[cfg(feature = "nh-zoning-atlas")]
+    (
+        "NH",
+        "pop_share_in_atlas",
+        include_str!("../../data/derived/nh_zoning_counties.csv"),
+    ),
+    #[cfg(feature = "wa-zoning-atlas")]
+    (
+        "WA",
+        "pop_share_in_atlas",
+        include_str!("../../data/derived/wa_zoning_counties.csv"),
+    ),
 ];
 
 /// Which rule a scenario's benchmark changes.
@@ -116,6 +131,8 @@ pub fn vintage(state: &str) -> Option<&'static str> {
         "HI" => Some("Hawaii Zoning Atlas, 2023-24 rules (MIT)"),
         "MT" => Some("Montana Zoning Atlas, 2023 rules (MIT)"),
         "VT" => Some("Vermont Zoning Atlas, 2023-24 rules (MIT)"),
+        "NH" => Some("New Hampshire Zoning Atlas, 2024 layer (Saint Anselm College; no license stated)"),
+        "WA" => Some("Washington State Zoning Atlas, 2025 layer (WA Commerce; terms of use, no license)"),
         _ => None,
     }
 }
@@ -192,6 +209,27 @@ mod tests {
             0
         };
         assert_eq!(n("MA"), ma);
+        let on = |f: bool, k: usize| if f { k } else { 0 };
+        assert_eq!(n("NH"), on(cfg!(feature = "nh-zoning-atlas"), 10));
+        assert_eq!(n("WA"), on(cfg!(feature = "wa-zoning-atlas"), 38));
+    }
+
+    #[test]
+    fn nh_and_wa_atlases_load_when_their_features_are_on() {
+        // nh_zoning_counties.csv, Strafford County: every town covered, ADUs
+        // allowed without a hearing on 96.66% of single-family land.
+        #[cfg(feature = "nh-zoning-atlas")]
+        assert!(
+            (county("NH", "Strafford County").unwrap().already(Rule::Adu) - 0.9666).abs() < 1e-12
+        );
+        #[cfg(not(feature = "nh-zoning-atlas"))]
+        assert!(county("NH", "Strafford County").is_none());
+        // wa_zoning_counties.csv, King County: every resident covered, ADUs
+        // allowed on 93.39% of single-family land.
+        #[cfg(feature = "wa-zoning-atlas")]
+        assert!((county("WA", "King County").unwrap().already(Rule::Adu) - 0.9339).abs() < 1e-12);
+        #[cfg(not(feature = "wa-zoning-atlas"))]
+        assert!(county("WA", "King County").is_none());
     }
 
     #[test]

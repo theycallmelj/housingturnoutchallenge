@@ -185,6 +185,27 @@
           "rationale": "Low: Chicago found no detectable increase in permitting within five years, and LA's TOC raised proposals but not permits. High: big NYC upzonings added over 4,000 units in four years. Sao Paulo's corridor reform raised citywide stock 1.6% in the long run."
         }
       },
+      "measured": {
+        "exposure": "transit_access",
+        "replaces": "tod_share_near_transit",
+        "name": "tod_permit_to_resident_access",
+        "param": {
+          "label": "Permits near major transit relative to residents near it (1 = new permits are as concentrated near stops as today's residents)",
+          "unit": "ratio",
+          "low_case": 0.75,
+          "central": 1.0,
+          "high_case": 1.5,
+          "basis": "assumption",
+          "sources": [],
+          "rationale": "Measured data give the share of each county's residents within half a mile of a major transit stop (rail, light rail, ferry). Permits near stops can be more or less concentrated than residents: land near stations is often built out (lower) but is also where denser projects go (higher). No study measures the ratio for U.S. counties; 0.75-1.5 is a judgment bracket around today's pattern."
+        },
+        "formula": "for each county: baseline permit forecast for year y x measured share of residents within half a mile of a major transit stop; summed over counties, x permits-to-residents ratio near transit x uplift near transit x implementation share x ramp[y]",
+        "data_gaps": [
+          "Major transit stops are rail, subway or metro, light rail, streetcar or cable car, and ferry stops in the BTS National Transit Map. It has no service frequency, so frequent bus and bus rapid transit aren't counted, and Amtrak-only stations aren't in it.",
+          "Access is measured for residents (Census 2020 block-group centers of population), not for where permits are issued; the ratio assumption bridges the two.",
+          "Whether current zoning near stops already allows the density isn't modeled."
+        ]
+      },
       "data_gaps": [
         "No major-transit-stop definition or locations yet (see research/data/README.md, open gaps).",
         "Whether current zoning near stops already allows the density isn't modeled."
@@ -219,37 +240,6 @@
       "data_gaps": [
         "Parking costs and the share of projects where minimums bind aren't modeled directly.",
         "Effects overlap with TOD and missing-middle reforms; don't add them."
-      ]
-    },
-    {
-      "id": "fees",
-      "label": "Scenario 5: Development fee reduction",
-      "benchmark": "Total development fees (planning, environmental review, building and impact fees) cut 50% across all major categories, from an assumed $50,000 per unit to $25,000.",
-      "base": "baseline_permit_forecast",
-      "uses_implementation": false,
-      "exposure": "none",
-      "building_type": "state_mix",
-      "formula": "for each county: baseline permit forecast for year y; summed over counties, x fee-cut uplift x ramp[y]",
-      "params": {
-        "fee_uplift": {
-          "label": "Increase in total permits from a $25,000 per-unit fee cut once fully in effect",
-          "unit": "share of baseline annual permits",
-          "low_case": 0.005,
-          "central": 0.02,
-          "high_case": 0.05,
-          "basis": "assumption anchored to studies",
-          "sources": [
-            "cmhc_2026_dev_charges",
-            "burge_ihlanfeldt_2006_sf",
-            "ihlanfeldt_shaughnessy_2004",
-            "skidmore_peddle_1998"
-          ],
-          "rationale": "High: halving development charges made about 5% more projects financially viable in CMHC's model; viability is an upper bound on starts. Low: part of a fee cut is absorbed by land prices, and some fees fund infrastructure that enables building. The $50,000 starting fee is the challenge's assumption, not observed data."
-        }
-      },
-      "data_gaps": [
-        "Actual local fee levels aren't used; California LIHTC projects averaged close to $20,000 per unit, well below the $50,000 benchmark.",
-        "Implementation share isn't applied because the benchmark cuts fees across all categories statewide."
       ]
     }
   ]

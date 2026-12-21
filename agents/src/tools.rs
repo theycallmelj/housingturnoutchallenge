@@ -66,7 +66,8 @@ impl Tool for ScaleRate {
     }
     async fn call(&self, args: Value, _svc: &GuardedServices) -> Result<String> {
         let q = str_arg(&args, "state").ok_or_else(|| anyhow!("missing string arg 'state'"))?;
-        let s = crate::state::find(q).ok_or_else(|| anyhow!("unknown state '{q}'"))?;
+        let s =
+            crate::state::find_in_scope(q).ok_or_else(|| anyhow!(crate::state::out_of_scope(q)))?;
         let rate = match args.get("rate_per_100k") {
             Some(Value::Number(n)) => n.as_f64(),
             Some(Value::String(v)) => v.trim().replace(',', "").parse().ok(),
@@ -92,9 +93,9 @@ impl Tool for StateProfile {
     }
     async fn call(&self, args: Value, _svc: &GuardedServices) -> Result<String> {
         let q = str_arg(&args, "state").ok_or_else(|| anyhow!("missing string arg 'state'"))?;
-        crate::state::find(q)
+        crate::state::find_in_scope(q)
             .map(|s| s.profile())
-            .ok_or_else(|| anyhow!("unknown state '{q}'; use a USPS code like CA or a full name"))
+            .ok_or_else(|| anyhow!(crate::state::out_of_scope(q)))
     }
 }
 
@@ -230,7 +231,8 @@ impl Tool for ScenarioEstimate {
     }
     async fn call(&self, args: Value, _svc: &GuardedServices) -> Result<String> {
         let q = str_arg(&args, "state").ok_or_else(|| anyhow!("missing string arg 'state'"))?;
-        let s = crate::state::find(q).ok_or_else(|| anyhow!("unknown state '{q}'"))?;
+        let s =
+            crate::state::find_in_scope(q).ok_or_else(|| anyhow!(crate::state::out_of_scope(q)))?;
         let a = crate::engine::Assumptions::bundled();
         let e = a.estimate_with(
             &self.scenario,
@@ -254,7 +256,8 @@ impl Tool for CompareScenarios {
     }
     async fn call(&self, args: Value, _svc: &GuardedServices) -> Result<String> {
         let q = str_arg(&args, "state").ok_or_else(|| anyhow!("missing string arg 'state'"))?;
-        let s = crate::state::find(q).ok_or_else(|| anyhow!("unknown state '{q}'"))?;
+        let s =
+            crate::state::find_in_scope(q).ok_or_else(|| anyhow!(crate::state::out_of_scope(q)))?;
         Ok(crate::engine::Assumptions::bundled()
             .compare_with(s, &crate::forecast::Conditions::from_args(&args)))
     }

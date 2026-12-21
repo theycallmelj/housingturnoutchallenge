@@ -27,5 +27,6 @@ pub mod panel;
 pub mod state;
 pub mod timing;
 pub mod tools;
+pub mod transit;
 pub mod web;
 pub mod zoning;

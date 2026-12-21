@@ -53,51 +53,44 @@ class Charts(unittest.TestCase):
         self.assertEqual(b.clip_note(results), "")
 
 
-def fake_state(shares, top="rate", zoning=False):
-    """A state whose central estimate for each reform is the given share of a 1,000-unit baseline."""
-    res = {}
-    for (k, _, _), sh in zip(b.SCENARIOS, shares):
-        res[k] = {"low": 0, "central": 1000 * sh, "high": 2000 * sh, "baseline_central": 1000,
-                  "sensitivity": [{"assumption": top}]}
-    if zoning:
-        res["adu"]["zoning"] = {"already_allowed": 0.5}
-    return res
+def results_with(centrals):
+    """{state: {reform: estimate}} with the given central values for every state."""
+    return {code: {k: {"central": v, "low": 0, "high": v, "baseline_central": 1000}
+                   for k, v in centrals[code].items()} for code, _ in b.STATES}
 
 
-class EveryState(unittest.TestCase):
-    def setUp(self):
-        self.everyone = [
-            ("AA", "Alpha", fake_state([0.06, 0.03, 0.01, 0.01, 0.016])),
-            ("BB", "Beta", fake_state([0.02, 0.04, 0.01, 0.01, 0.016], zoning=True)),
-            ("CC", "Gamma", fake_state([0.10, 0.02, 0.005, 0.02, 0.016])),
-        ]
+class Leaders(unittest.TestCase):
+    def test_leader_sentence_names_the_real_leader_in_each_state(self):
+        base = {"adu": 50, "missing_middle": 20, "tod": 5, "parking": 10}
+        cent = {code: dict(base) for code, _ in b.STATES}
+        cent["WA"] = {"adu": 10, "missing_middle": 40, "tod": 5, "parking": 12}
+        text = b.leader_sentence(results_with(cent))
+        self.assertIn("ADUs add the most in Massachusetts, New Hampshire and Vermont.", text)
+        self.assertIn("In Washington, missing middle adds the most", text)
 
-    def test_spread_median_low_high(self):
-        med, lo, hi = b.spread(self.everyone)["adu"]
-        self.assertAlmostEqual(med, 0.06)
-        self.assertEqual(lo[1], "Beta")
-        self.assertEqual(hi[1], "Gamma")
+    def test_list_names(self):
+        self.assertEqual(b.list_names(["A"]), "A")
+        self.assertEqual(b.list_names(["A", "B", "C"]), "A, B and C")
 
-    def test_ranks_first_counts_each_state_once(self):
-        first = b.ranks_first(self.everyone)
-        self.assertEqual(first["adu"], 2)
-        self.assertEqual(first["missing_middle"], 1)
-        self.assertEqual(sum(first.values()), len(self.everyone))
 
-    def test_same_top_driver(self):
-        self.assertTrue(b.same_top_driver(self.everyone))
-        self.everyone.append(("DD", "Delta", fake_state([0.01] * 5, top="other")))
-        self.assertFalse(b.same_top_driver(self.everyone))
+class ReadingLevel(unittest.TestCase):
+    def test_syllable_estimates(self):
+        self.assertEqual(b.syllables("home"), 1)
+        self.assertEqual(b.syllables("housing"), 2)
+        self.assertEqual(b.syllables("permits"), 2)
+        self.assertEqual(b.syllables("2030"), 1)
 
-    def test_appendix_marks_zoning_states_and_has_a_row_each(self):
-        html = b.appendix_table(self.everyone)
-        self.assertEqual(html.count("<tr>"), len(self.everyone) + 1)
-        self.assertIn("Beta †", html)
-        self.assertNotIn("Alpha †", html)
+    def test_simple_text_scores_low_and_dense_text_high(self):
+        easy = "We count homes. Each town has rules. Some rules stop new homes."
+        hard = ("Comprehensive jurisdictional implementation heterogeneity substantially attenuates "
+                "statewide regulatory liberalization effectiveness, notwithstanding considerable uncertainty.")
+        self.assertLess(b.fk_grade(easy), 4)
+        self.assertGreater(b.fk_grade(hard), 16)
 
-    def test_strip_chart_draws_one_dot_per_state_and_reform(self):
-        svg = b.strip_chart(self.everyone)
-        self.assertEqual(svg.count("<circle"), 2 + len(self.everyone) * len(b.SCENARIOS))  # 2 legend dots
+    def test_body_text_skips_tables_formulas_and_small_print(self):
+        html = ("<h2>Title</h2><p>Read this.</p><table><tr><td>not this</td></tr></table>"
+                "<pre>nor this</pre><p class=\"caption\">nor caption</p><ul><li>And this.</li></ul>")
+        self.assertEqual(b.body_text(html), "Read this. And this.")
 
 
 class PdfPages(unittest.TestCase):

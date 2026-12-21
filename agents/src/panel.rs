@@ -167,7 +167,7 @@ fn with_tool_instructions(base: String, tools: &[ToolSpec], plan: &ModelPlan) ->
 
 fn orchestrator_prompt(tools: &[ToolSpec], plan: &ModelPlan) -> String {
     let base = "You coordinate a panel of housing policy experts for a state policy simulation challenge \
-         (five-year horizon; ADU, missing middle, transit-oriented density, parking and 50% fee-cut scenarios). \
+         (five-year horizon; ADU, missing middle, transit-oriented density and parking scenarios). \
          Consult every expert whose domain the question touches, then synthesize. Keep each expert's figures \
          tied to their study ids and outcome measures. Use only figures and study ids that appear in the experts' \
          answers or the state profile, copied exactly; never invent, compute, convert, or round them. Never add effects \
@@ -546,9 +546,10 @@ impl Panel {
     /// profile up front.
     pub async fn ask_for_state(&self, question: &str, state: Option<&str>) -> Result<PanelAnswer> {
         let state = match state {
-            Some(s) => Some(crate::state::find(s).ok_or_else(|| {
-                anyhow!("unknown state '{s}'; use a USPS code like CA or a full name")
-            })?),
+            Some(s) => Some(
+                crate::state::find_in_scope(s)
+                    .ok_or_else(|| anyhow!(crate::state::out_of_scope(s)))?,
+            ),
             None => None,
         };
         let message = crate::state::with_state(question, state);
@@ -740,7 +741,7 @@ mod tests {
             "granite3.3:8b"
         );
         assert_eq!(
-            expert_manifest("fees", &plan).model_class.revision,
+            expert_manifest("parking", &plan).model_class.revision,
             "qwen3:8b"
         );
     }
@@ -823,16 +824,16 @@ mod tests {
     #[tokio::test]
     async fn state_questions_lead_with_the_state_baseline_and_required_sections() {
         let a = panel()
-            .ask_for_state("How many ADUs could a state law add?", Some("PA"))
+            .ask_for_state("How many ADUs could a state law add?", Some("NH"))
             .await
             .unwrap();
         assert!(
-            a.text.contains("## Statewide baseline: Pennsylvania"),
+            a.text.contains("## Statewide baseline: New Hampshire"),
             "{}",
             a.text
         );
         assert!(a.text.contains("FIVE-YEAR BASELINE"));
-        assert!(a.text.contains("Applying this to Pennsylvania"));
+        assert!(a.text.contains("Applying this to New Hampshire"));
         assert!(a.text.contains("## What this cannot tell you"));
         assert!(
             a.audit.iter().any(|l| l.contains("expert.adu")
@@ -885,11 +886,14 @@ mod tests {
 
     #[tokio::test]
     async fn experts_are_spawned_children_and_every_decision_is_audited() {
-        let a = panel().ask("What do impact fee cuts do?").await.unwrap();
+        let a = panel()
+            .ask("What does repealing parking minimums do?")
+            .await
+            .unwrap();
         assert!(a
             .audit
             .iter()
-            .any(|l| l.contains("expert.fees") && l.contains("ALLOW")));
+            .any(|l| l.contains("expert.parking") && l.contains("ALLOW")));
         assert!(
             a.audit.iter().all(|l| !l.contains("DENY")),
             "{:#?}",
@@ -920,9 +924,12 @@ mod tests {
 
         assert!(adu.authorize_tool("adu.evidence_brief").await.is_ok());
         assert!(adu.authorize_tool("ontology.get").await.is_ok());
-        assert!(adu.authorize_tool("fees.evidence_brief").await.is_err());
+        assert!(adu.authorize_tool("parking.evidence_brief").await.is_err());
         assert!(adu.storage_set("findings/adu/answer", "x").await.is_ok());
-        assert!(adu.storage_set("findings/fees/answer", "x").await.is_err());
+        assert!(adu
+            .storage_set("findings/parking/answer", "x")
+            .await
+            .is_err());
     }
 
     #[tokio::test]
@@ -947,8 +954,8 @@ mod tests {
         adu.begin_activation("test", u64::MAX);
         assert!(adu
             .spawn_child(
-                &expert_manifest("fees", &offline_plan()),
-                raw_services("expert.fees", storage)
+                &expert_manifest("parking", &offline_plan()),
+                raw_services("expert.parking", storage)
             )
             .await
             .is_err());

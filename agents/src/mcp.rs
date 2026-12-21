@@ -18,7 +18,7 @@ fn tool_list() -> Value {
     json!([
         {
             "name": "route_query",
-            "description": "Which expert domains (adu, missing_middle, tod, parking, fees, baseline_data, modeling) a housing policy question belongs to.",
+            "description": "Which expert domains (adu, missing_middle, tod, parking, baseline_data, modeling) a housing policy question belongs to.",
             "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}
         },
         {
@@ -32,7 +32,7 @@ fn tool_list() -> Value {
             "inputSchema": {"type": "object", "properties": {
                 "query": {"type": "string"},
                 "domain": {"type": "string"},
-                "scenario": {"type": "string", "enum": ["baseline", "adu", "missing_middle", "tod", "parking", "fees"]},
+                "scenario": {"type": "string", "enum": ["baseline", "adu", "missing_middle", "tod", "parking"]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 25}
             }}
         },
@@ -55,7 +55,7 @@ fn tool_list() -> Value {
             "description": "Run the scenario model for one benchmark scenario in one state: additional housing units permitted, started and completed by year over five years vs. the current-rules baseline forecast (low/central/high), sensitivity, assumptions with sources, and known gaps. Optional economic conditions. Deterministic; no language model involved.",
             "inputSchema": {"type": "object", "properties": {
                 "state": {"type": "string"},
-                "scenario": {"type": "string", "enum": ["adu", "missing_middle", "tod", "parking", "fees"]},
+                "scenario": {"type": "string", "enum": ["adu", "missing_middle", "tod", "parking"]},
                 "rate_shift_pp": {"type": "number", "description": "10-year Treasury vs. its 2025 average, percentage points (-3 to 5)"},
                 "migration_factor": {"type": "number", "description": "net migration as a multiple of each county's recent rate (1 = unchanged)"},
                 "price_shift_pp": {"type": "number", "description": "annual house-price growth vs. recent, points (-20 to 20)"}
@@ -154,7 +154,10 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
         }
         "estimate_scenario" => {
             let model = crate::engine::Assumptions::bundled();
-            match (s("state").and_then(crate::state::find), s("scenario")) {
+            match (
+                s("state").and_then(crate::state::find_in_scope),
+                s("scenario"),
+            ) {
                 (Some(st), Some(sc)) => {
                     match model.estimate_with(sc, st, &crate::forecast::Conditions::from_args(args))
                     {
@@ -163,13 +166,12 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
                     }
                 }
                 _ => text_result(
-                    "need a known state and a scenario (adu, missing_middle, tod, parking, fees)"
-                        .into(),
+                    "need a known state and a scenario (adu, missing_middle, tod, parking)".into(),
                     true,
                 ),
             }
         }
-        "compare_scenarios" => match s("state").and_then(crate::state::find) {
+        "compare_scenarios" => match s("state").and_then(crate::state::find_in_scope) {
             Some(st) => text_result(
                 crate::engine::Assumptions::bundled()
                     .compare_with(st, &crate::forecast::Conditions::from_args(args)),
@@ -180,7 +182,7 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
                 true,
             ),
         },
-        "state_baseline" => match s("state").and_then(crate::state::find) {
+        "state_baseline" => match s("state").and_then(crate::state::find_in_scope) {
             Some(st) => text_result(st.profile(), false),
             None => text_result(
                 "unknown state; use a USPS code like CA or a full name".into(),
@@ -366,7 +368,7 @@ mod tests {
     #[test]
     fn estimate_and_compare_tools_run_the_model() {
         let r = handle(o(), &json!({"jsonrpc": "2.0", "id": 8, "method": "tools/call",
-            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "fees"}}})).unwrap();
+            "params": {"name": "estimate_scenario", "arguments": {"state": "NH", "scenario": "parking"}}})).unwrap();
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
@@ -374,7 +376,7 @@ mod tests {
         let r = handle(
             o(),
             &json!({"jsonrpc": "2.0", "id": 9, "method": "tools/call",
-            "params": {"name": "compare_scenarios", "arguments": {"state": "PA"}}}),
+            "params": {"name": "compare_scenarios", "arguments": {"state": "NH"}}}),
         )
         .unwrap();
         assert!(r["result"]["content"][0]["text"]
@@ -382,7 +384,7 @@ mod tests {
             .unwrap()
             .contains("Transit-oriented density"));
         let r = handle(o(), &json!({"jsonrpc": "2.0", "id": 10, "method": "tools/call",
-            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "rent_control"}}})).unwrap();
+            "params": {"name": "estimate_scenario", "arguments": {"state": "NH", "scenario": "rent_control"}}})).unwrap();
         assert_eq!(r["result"]["isError"], true);
     }
 
@@ -391,13 +393,13 @@ mod tests {
         let r = handle(
             o(),
             &json!({"jsonrpc": "2.0", "id": 7, "method": "tools/call",
-            "params": {"name": "state_baseline", "arguments": {"state": "Wisconsin"}}}),
+            "params": {"name": "state_baseline", "arguments": {"state": "Vermont"}}}),
         )
         .unwrap();
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()
-            .contains("Wisconsin (WI)"));
+            .contains("Vermont (VT)"));
     }
 
     #[test]

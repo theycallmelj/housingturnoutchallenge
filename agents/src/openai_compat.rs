@@ -401,8 +401,8 @@ mod tests {
         );
         assert_eq!(clean_tool_call(&raw), format!("TOOL_CALL: consult.adu {q}"));
         assert_eq!(
-            clean_tool_call(&format!("Sure.\nTOOL_CALL: consult.fees{q} trailing")),
-            format!("TOOL_CALL: consult.fees {q}")
+            clean_tool_call(&format!("Sure.\nTOOL_CALL: consult.parking{q} trailing")),
+            format!("TOOL_CALL: consult.parking {q}")
         );
         assert_eq!(
             clean_tool_call("TOOL_CALL: ontology.get"),

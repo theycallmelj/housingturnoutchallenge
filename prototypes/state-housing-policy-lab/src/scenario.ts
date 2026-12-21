@@ -13,7 +13,8 @@ export interface SavedScenario { id: string; name: string; scenario: Scenario; r
 export type Objective = 'permitted' | 'capacity';
 export type Constraint = 'any' | 'fewer' | 'transit';
 export const policyNames: Record<PolicyId, string> = { adu: 'Accessory dwelling units', middle: 'Missing middle housing', transit: 'Transit-oriented density', parking: 'Parking requirement reduction', fees: 'Development fee reduction' };
-export const policyIds = Object.keys(policyNames) as PolicyId[];
+/** Shown in the interface. The development fee benchmark isn't modeled (there are no reliable statewide fee data), so its card is hidden. */
+export const policyIds = (Object.keys(policyNames) as PolicyId[]).filter((id): boolean => id !== 'fees');
 export function createScenario(state = 'Massachusetts'): Scenario {
   return { state, mode: 'benchmark', eligibility: 'statewide', adu: { enabled: false, allowance: 'one', geography: 'eligible' }, middle: { enabled: false, units: 6, stories: 3 }, transit: { enabled: false, distance: 0.5, stories: 6 }, parking: { enabled: false, spaces: 0 }, fees: { enabled: false, reduction: 50 } };
 }

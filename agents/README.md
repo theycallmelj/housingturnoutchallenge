@@ -13,7 +13,6 @@ question ─► orchestrator ──consult.<domain>──► expert.<domain> ─
 | `expert.missing_middle` | Scenario 2, 2-6 units | `missing_middle.*`, `ontology.get` |
 | `expert.tod` | Scenario 3, transit density | `tod.*`, `ontology.get` |
 | `expert.parking` | Scenario 4, parking | `parking.*`, `ontology.get` |
-| `expert.fees` | Scenario 5, fees | `fees.*`, `ontology.get` |
 | `expert.baseline_data` | Baseline, data, licenses | `baseline_data.*`, `ontology.get` |
 | `expert.modeling` | Architecture, interactions, uncertainty | `modeling.*`, `ontology.get` |
 
@@ -21,7 +20,7 @@ Each domain has three tools: `evidence_brief`, `find_studies`, and `find_dataset
 
 ## The scenario model
 
-`housing-model --state XX` runs the deterministic scenario model with no language model involved: the five benchmark reforms side by side, then each one explained (formula, sensitivity, assumptions with sources, gaps). The method is in [`MODEL.md`](../MODEL.md) and the assumptions are in [`assumptions/scenarios.json`](assumptions/scenarios.json). Scenario experts reach it through `<domain>.estimate` (within their own grant), the modeling expert through `modeling.compare_scenarios`, and MCP clients through `estimate_scenario` and `compare_scenarios`.
+`housing-model --state XX` runs the deterministic scenario model with no language model involved: the four modeled benchmark reforms side by side, then each one explained (formula, sensitivity, assumptions with sources, gaps). The method is in [`MODEL.md`](../MODEL.md) and the assumptions are in [`assumptions/scenarios.json`](assumptions/scenarios.json). Scenario experts reach it through `<domain>.estimate` (within their own grant), the modeling expert through `modeling.compare_scenarios`, and MCP clients through `estimate_scenario` and `compare_scenarios`.
 
 ## Web UI
 
@@ -31,7 +30,7 @@ set -a; source agents/.env; set +a
 cargo run --release --features llm --manifest-path agents/Cargo.toml --bin housing-web   # open models
 ```
 
-Open <http://127.0.0.1:8787>. The page lets you pick a state, see its baseline and permit history, compare the five scenarios with range bars (click a scenario for its formula, sensitivity, assumptions, and sources), and ask the expert panel. Each answer shows the experts consulted, the models used, the citation check, and the permission audit trail. It's served by a small dependency-free HTTP server (`src/web.rs`) bound to localhost; the page has no external assets.
+Open <http://127.0.0.1:8787>. The page lets you pick a state, see its baseline and permit history, compare the four scenarios with range bars (click a scenario for its formula, sensitivity, assumptions, and sources), and ask the expert panel. Each answer shows the experts consulted, the models used, the citation check, and the permission audit trail. It's served by a small dependency-free HTTP server (`src/web.rs`) bound to localhost; the page has no external assets.
 
 ## Statewide answers
 
@@ -79,14 +78,14 @@ In CI, the offline suite runs on every push and must pass 100%. The live suite (
 - An expert may invoke only its own `<domain>.*` tools plus `ontology.get`, write only under `findings/<domain>/`, and cannot spawn agents. The kernel refuses anything else before the tool runs.
 - Every decision is audited. `housing-ask --audit` prints the trail.
 
-Tests in `src/panel.rs` prove the boundary holds: the ADU expert is denied `fees.evidence_brief` and `findings/fees/`, and can't spawn further agents.
+Tests in `src/panel.rs` prove the boundary holds: the ADU expert is denied `parking.evidence_brief` and `findings/parking/`, and can't spawn further agents.
 
 ## Run
 
 ```bash
 # Ask the panel (offline, deterministic)
 cargo run --manifest-path agents/Cargo.toml --bin housing-ask -- "Would eliminating parking minimums near transit add housing?"
-cargo run --manifest-path agents/Cargo.toml --bin housing-ask -- --audit "What do impact fee cuts do?"
+cargo run --manifest-path agents/Cargo.toml --bin housing-ask -- --audit "What does repealing parking minimums do?"
 
 # Tests: ontology integrity, skills ↔ ontology consistency, routing, permission scoping, MCP protocol
 cargo test --manifest-path agents/Cargo.toml

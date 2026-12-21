@@ -10,7 +10,13 @@
 
 Team repository for the [Housing Data and Technology Innovation Challenge](https://housingchallenge.turnout.rocks/handbook.html): open-source tools estimating how state housing policy reforms change housing production against a five-year baseline.
 
+The tool covers **Massachusetts, New Hampshire, Vermont and Washington**, the four states with zoning-atlas and measured transit data. It estimates four of the challenge's five benchmark reforms (ADUs, missing middle, transit-oriented density, parking); the development fee reduction isn't modeled because there are no reliable statewide fee data. The baseline model and its back-test still use every state's Census data.
+
+**Try it live: <https://ho-aec3454406cf4e35b5edd665c6d6975c.ecs.us-east-1.on.aws>** (hosted on AWS; no sign-in. The expert panel runs offline models unless you enter the team password or your own OpenRouter key under **AI access**.)
+
 ## Demo
+
+**Tool demo (82 seconds):** [docs/demo/tool-demo.mp4](docs/demo/tool-demo.mp4), the web app on the four states, recorded with `scripts/record_tool_demo.mjs`. The older recording below shows the earlier interface.
 
 [![Demo of the State Housing Policy Lab web UI](docs/demo/housing-web-demo.gif)](docs/demo/housing-web-demo.mp4)
 
@@ -64,6 +70,10 @@ The panel runs only open-weight models under Apache-2.0, pinned by id in [`agent
 
 gpt-oss-120b needs about 65 GB of GPU or unified memory (gpt-oss-20b about 14 GB). For smaller machines, the `laptop` and `workstation` profiles use smaller Apache-2.0 models. Answers vary slightly between hosts and runs. The scenario model, the baseline and the back-tests are deterministic and don't use the language models at all.
 
+## Deploy it to AWS
+
+One container on Amazon ECS Express Mode, deployed from your machine (`scripts/aws/deploy.sh`) or from GitHub Actions on every push to `main`. One-time setup is `scripts/aws/setup.sh`. Visitors choose how the AI answers run: free offline models, their own OpenRouter key, or the team's key behind a password. Steps, costs and what has and hasn't been tested: [`docs/deploy/aws.md`](docs/deploy/aws.md).
+
 ## How we tested the model
 
 The web UI's **How we tested the model** section shows a ten-year back-test of the baseline. For every start year from 2015 to 2024, the county permit model is refitted using only data available that year and forecasts the next one to five years. Those forecasts are compared with the permits actually issued in 2016-2025 and with two simple rules: repeat last year, and repeat the five-year average.
@@ -82,7 +92,7 @@ Code: [`agents/src/backtest.rs`](agents/src/backtest.rs); results: [`data/derive
 - [`research/`](research/README.md): literature index and data-source provenance
 - [`ontology/`](ontology/README.md): evidence ontology (77 studies, 41 datasets with license status)
 - [`docs/submission/`](docs/submission/README.md): **the submission documents** (Model and Assumptions Overview, Policy Scenario Comparison, slide deck), as PDFs generated from the model
-- [`MODEL.md`](MODEL.md): **the scenario model**: statewide five-year effects of the five benchmark reforms for any state, with ranges, sensitivity and sources (`housing-model --state XX`)
+- [`MODEL.md`](MODEL.md): **the scenario model**: statewide five-year effects of four of the five benchmark reforms for any state (the development fee scenario is not modeled: there are no reliable statewide data on local fee levels), with ranges, sensitivity and sources (`housing-model --state XX`)
 - [`agents/`](agents/README.md): condesate expert panel (`housing-ask`) and MCP server (`housing-mcp`, registered in `.mcp.json`)
 - [`.claude/skills/`](.claude/skills/): one evidence skill per policy domain
 - [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md): AI tool use log

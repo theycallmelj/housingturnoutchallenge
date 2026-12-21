@@ -1,6 +1,6 @@
 /** FICTIONAL UI FIXTURES. No empirical coefficients, actual laws or forecasts. */
-export const DEMO_LABEL = 'Design prototype - fictional example data - not a housing forecast';
-export const OUTCOME = { label: 'permitted units', horizon: '5-year horizon', tiles: ['Baseline five-year permitted units', 'Selected-package permitted units', 'Incremental permitted units', 'Additional modeled capacity'], definition: 'Provisional outcome: units represented as permitted over a five-year period in this fictional interface fixture. Permitted capacity is distinct from permits and completed homes.' };
+export const DEMO_LABEL = 'Live model · Census and zoning-atlas data · every result is a range, not a forecast';
+export const OUTCOME = { label: 'permitted units', horizon: '5-year horizon', tiles: ['Baseline five-year permitted units', 'Selected-package permitted units', 'Incremental permitted units', 'Added homes completed by 2030'], definition: 'Housing units authorized by building permit over 2026-2030, compared with keeping today\'s rules (the baseline). Each reform is estimated on its own; a package adds the selected reforms together, which overstates it because reforms overlap. Completed homes are fewer than permits because some never start and late permits finish after 2030.' };
 
 /** Arbitrary coefficients solely for interface demonstrations. */
 export const DEMO_FIXTURES = {

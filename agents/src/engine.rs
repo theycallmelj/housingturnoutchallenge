@@ -10,7 +10,8 @@
 //!                  forecast for year y (others; see crate::forecast)
 //! county weight  = how much of the county's housing the reform touches vs.
 //!                  the U.S. (single-family detached share for ADU and missing
-//!                  middle; 5+-unit share for TOD and parking; 1 for fees),
+//!                  middle; 5+-unit share for parking; measured access to
+//!                  major transit for TOD when built with `transit-stops`),
 //!                  capped to a bounded range
 //! headroom       = for ADU and missing middle in states with a zoning atlas
 //!                  (crate::zoning): 1 - already-allowed share x (1 - residual);
@@ -130,6 +131,50 @@ pub struct ScenarioSpec {
     pub formula: String,
     pub params: BTreeMap<String, Param>,
     pub data_gaps: Vec<String>,
+    /// A measured-data variant that replaces a placeholder when its data are
+    /// built in (transit-oriented density with `transit-stops`).
+    #[serde(default)]
+    pub measured: Option<Measured>,
+}
+
+/// Measured data that replace a placeholder assumption (see crate::transit).
+#[derive(Debug, Deserialize)]
+pub struct Measured {
+    /// County weighting when measured: `transit_access`.
+    pub exposure: String,
+    /// The placeholder parameter it replaces.
+    pub replaces: String,
+    /// Name of the parameter that takes its place.
+    pub name: String,
+    pub param: Param,
+    pub formula: String,
+    pub data_gaps: Vec<String>,
+}
+
+impl ScenarioSpec {
+    /// The measured variant, when its data are built in.
+    pub fn measured(&self) -> Option<&Measured> {
+        self.measured
+            .as_ref()
+            .filter(|m| m.exposure == "transit_access" && crate::transit::enabled())
+    }
+
+    /// The county weighting in effect.
+    pub fn exposure_kind(&self) -> &str {
+        self.measured()
+            .map_or(self.exposure.as_str(), |m| m.exposure.as_str())
+    }
+
+    /// The formula in effect.
+    pub fn formula_text(&self) -> &str {
+        self.measured()
+            .map_or(self.formula.as_str(), |m| m.formula.as_str())
+    }
+
+    /// The known gaps in effect.
+    pub fn gaps(&self) -> &[String] {
+        self.measured().map_or(&self.data_gaps, |m| &m.data_gaps)
+    }
 }
 
 fn none() -> String {
@@ -290,8 +335,16 @@ impl Assumptions {
     /// Every adjustable assumption that is a plain factor in the product,
     /// shared ones included.
     fn factor_params<'a>(&'a self, spec: &'a ScenarioSpec) -> Vec<(&'a str, &'a Param)> {
-        let mut out: Vec<(&str, &Param)> =
-            spec.params.iter().map(|(k, p)| (k.as_str(), p)).collect();
+        let measured = spec.measured();
+        let mut out: Vec<(&str, &Param)> = spec
+            .params
+            .iter()
+            .filter(|(k, _)| measured.is_none_or(|m| &m.replaces != *k))
+            .map(|(k, p)| (k.as_str(), p))
+            .collect();
+        if let Some(m) = measured {
+            out.push((m.name.as_str(), &m.param));
+        }
         if spec.uses_implementation {
             out.push(("implementation_share", &self.shared.implementation_share));
         }
@@ -320,6 +373,11 @@ impl Assumptions {
         c: &crate::state::County,
         s: &StateBaseline,
     ) -> f64 {
+        if spec.exposure_kind() == "transit_access" {
+            // A fraction of residents, not a ratio to the U.S.: it replaces
+            // both the 5+ unit proxy and the placeholder share near transit.
+            return crate::transit::share(&c.state_fips, &c.county_fips).unwrap_or(0.0);
+        }
         let nat = crate::state::national_stock();
         let (share, national) = match spec.exposure.as_str() {
             "sf_detached" => (
@@ -644,10 +702,11 @@ impl Assumptions {
             clo = round10(e.completed_low),
             chi = round10(e.completed_high),
             bc = thousands(e.baseline_completed_central),
-            weight = match spec.exposure.as_str() {
+            weight = match spec.exposure_kind() {
+                "transit_access" => format!("County weighting: measured share of residents within half a mile of a major transit stop; {:.1}% across {}'s counties (base-weighted). Source: {}.", 100.0 * e.exposure_factor, s.name, crate::transit::SOURCE),
                 "sf_detached" => format!("County weighting: single-family detached share of homes vs. the U.S.; {}'s counties net out to {:.2}x the U.S.", s.name, e.exposure_factor),
                 "multifamily" => format!("County weighting: share of homes in 5+ unit buildings vs. the U.S.; {}'s counties net out to {:.2}x the U.S.", s.name, e.exposure_factor),
-                _ => "County weighting: none (the benchmark applies the same fee cut everywhere).".to_string(),
+                _ => "County weighting: none (the benchmark applies the same way everywhere).".to_string(),
             },
             zoning = match &e.zoning {
                 Some(z) => format!(
@@ -665,7 +724,7 @@ impl Assumptions {
                 None => String::new(),
             },
             top = e.top_counties.iter().map(|(n, v)| format!("{n} {}", round10(*v))).collect::<Vec<_>>().join(", "),
-            formula = spec.formula,
+            formula = spec.formula_text(),
         );
         let mut sources: Vec<&str> = Vec::new();
         for (_, p) in self.params_for(spec, e.zoning.is_some()) {
@@ -720,7 +779,7 @@ impl Assumptions {
             r.rationale
         ));
         out.push_str("Known gaps:\n");
-        for g in &spec.data_gaps {
+        for g in spec.gaps() {
             out.push_str(&format!("  - {g}\n"));
         }
         out.push_str("The range combines all low-case or all high-case assumptions, so it is deliberately wide. It is an evidence-anchored estimate, not a forecast.");
@@ -774,17 +833,18 @@ impl Assumptions {
         }
         json!({
             "reform": spec.benchmark,
-            "formula": spec.formula,
+            "formula": spec.formula_text(),
             "building_type": match spec.building_type.as_str() {
                 "1unit" => "single-family and other 1-unit buildings",
                 "2to4" => "2-4 unit buildings",
                 "5plus" => "apartment buildings with 5+ units",
                 _ => "the state's usual mix of building types",
             },
-            "weighting": match spec.exposure.as_str() {
+            "weighting": match spec.exposure_kind() {
+                "transit_access" => "Counties where more residents live within half a mile of a rail, light-rail or ferry stop get more of the effect; the measured share replaces the placeholder.",
                 "sf_detached" => "Counties with more detached single-family homes get more of the effect, because that is where the reform applies.",
                 "multifamily" => "Counties with more apartment buildings (5+ units) get more of the effect, because that is where this kind of development happens.",
-                _ => "Every county gets the same proportional effect, because the fee cut applies everywhere.",
+                _ => "Every county gets the same proportional effect, because the benchmark applies everywhere.",
             },
             "exposure_factor": e.exposure_factor,
             "zoning": e.zoning.as_ref().map(|z| json!({
@@ -797,7 +857,7 @@ impl Assumptions {
             "sensitivity": e.sensitivity.iter().map(|x| json!({"label": x.label, "low": x.low.round(), "high": x.high.round()})).collect::<Vec<_>>(),
             "assumptions": assumptions,
             "evidence": sources,
-            "gaps": spec.data_gaps,
+            "gaps": spec.gaps(),
         })
     }
 
@@ -873,7 +933,7 @@ mod tests {
     #[test]
     fn covers_all_five_benchmark_scenarios() {
         let ids: Vec<&str> = a().scenarios.iter().map(|s| s.id.as_str()).collect();
-        assert_eq!(ids, ["adu", "missing_middle", "tod", "parking", "fees"]);
+        assert_eq!(ids, ["adu", "missing_middle", "tod", "parking"]);
         let o = Ontology::bundled();
         for id in ids {
             assert!(
@@ -953,16 +1013,6 @@ mod tests {
         let s = state::find("WI").unwrap();
         let ramp = [0.4, 0.7, 1.0, 1.0, 1.0];
         let f = crate::forecast::default_forecasts();
-        let path = s.forecast(&Conditions::default()).path();
-        let e = a().estimate("fees", s).unwrap();
-        // Fees are unweighted: baseline forecast[y] x 0.02 x ramp[y] (no implementation share)
-        let expected: f64 = path.iter().zip(ramp).map(|(b, r)| b * 0.02 * r).sum();
-        assert!(
-            (e.central - expected).abs() < 1e-6,
-            "{} vs {expected}",
-            e.central
-        );
-        assert!((e.exposure_factor - 1.0).abs() < 1e-12);
         let spec = a().scenarios.iter().find(|x| x.id == "tod").unwrap();
         let mut base = [0.0; 5];
         for c in s.counties() {
@@ -973,10 +1023,14 @@ mod tests {
             }
         }
         let tod = a().estimate("tod", s).unwrap();
+        // With measured transit access the county weight is the share of
+        // residents near a major stop and the placeholder 0.12 becomes the
+        // permits-to-residents ratio (central 1.0).
+        let near = if crate::transit::enabled() { 1.0 } else { 0.12 };
         let expected: f64 = base
             .iter()
             .zip(ramp)
-            .map(|(b, r)| b * 0.12 * 0.10 * 0.75 * r)
+            .map(|(b, r)| b * near * 0.10 * 0.75 * r)
             .sum();
         assert!((tod.central - expected).abs() < 1e-6);
     }
@@ -1095,7 +1149,13 @@ mod tests {
             for c in s.counties() {
                 for spec in [mm, tod] {
                     let w = a().county_weight(spec, c, s);
-                    assert!((ex.min..=ex.max).contains(&w), "{} {} {w}", s.abbr, c.name);
+                    // Measured transit access is a share of residents (0-1).
+                    let ok = if spec.exposure_kind() == "transit_access" {
+                        (0.0..=1.0).contains(&w)
+                    } else {
+                        (ex.min..=ex.max).contains(&w)
+                    };
+                    assert!(ok, "{} {} {} {w}", s.abbr, c.name, spec.id);
                 }
             }
         }
@@ -1103,7 +1163,11 @@ mod tests {
         // weights tilt toward NY, missing middle toward ID.
         let ny = a().estimate("tod", state::find("NY").unwrap()).unwrap();
         let id = a().estimate("tod", state::find("ID").unwrap()).unwrap();
-        assert!(ny.exposure_factor > 1.0 && id.exposure_factor < 1.0);
+        if tod.exposure_kind() == "transit_access" {
+            assert!(ny.exposure_factor > 0.3 && id.exposure_factor < 0.01);
+        } else {
+            assert!(ny.exposure_factor > 1.0 && id.exposure_factor < 1.0);
+        }
         let ny = a()
             .estimate("missing_middle", state::find("NY").unwrap())
             .unwrap();
@@ -1118,12 +1182,13 @@ mod tests {
         for s in state::all() {
             for spec in &a().scenarios {
                 let e = a().estimate(&spec.id, s).unwrap();
-                assert!(
-                    e.completed_central > 0.0 && e.completed_central < e.central,
-                    "{} {}",
-                    s.abbr,
-                    spec.id
-                );
+                // A state with no major transit stop gets no TOD effect at all.
+                let ok = if e.central == 0.0 {
+                    e.completed_central == 0.0
+                } else {
+                    e.completed_central > 0.0 && e.completed_central < e.central
+                };
+                assert!(ok, "{} {}", s.abbr, spec.id);
                 assert!(
                     e.completed_low <= e.completed_central
                         && e.completed_central <= e.completed_high
@@ -1232,7 +1297,7 @@ mod tests {
         for (st, id) in [
             ("PA", "adu"),
             ("MA", "tod"),
-            ("MA", "fees"),
+            ("MA", "parking"),
             ("HI", "parking"),
         ] {
             let e = a().estimate(id, state::find(st).unwrap()).unwrap();

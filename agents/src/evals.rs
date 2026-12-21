@@ -383,7 +383,7 @@ mod tests {
             .unwrap()
             .cases
             .into_iter()
-            .find(|c| c.id == "adu-pennsylvania")
+            .find(|c| c.id == "adu-new-hampshire")
             .unwrap()
     }
 
@@ -419,7 +419,7 @@ mod tests {
 
     #[test]
     fn score_fails_each_check_on_the_matching_defect() {
-        let s = crate::state::find("PA").unwrap();
+        let s = crate::state::find("NH").unwrap();
         let base = crate::state::thousands(s.baseline().central);
         let good = format!(
             "Five-year baseline {base}. pew_2026_adu: 81. What drives it: uptake. Most sensitive to the rate. This cannot tell you completions."
@@ -442,7 +442,7 @@ mod tests {
                 .map(|c| c.name)
                 .collect()
         };
-        assert_eq!(failed(&good, &["fees"], &[]), vec!["routed"]);
+        assert_eq!(failed(&good, &["parking"], &[]), vec!["routed"]);
         assert_eq!(
             failed(&good, &["adu"], &["figure 52735 ..."]),
             vec!["figures_sourced"]

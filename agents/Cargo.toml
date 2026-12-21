@@ -17,8 +17,20 @@ llm = ["dep:reqwest"]
 # The source states no license or terms of use, so adopters who need clearly
 # licensed data can build with --no-default-features; Massachusetts then uses
 # the no-atlas assumption. See research/data/zoning-atlas-ma.md.
-default = ["ma-zoning-atlas"]
+#
+# Max-data branch: every source we could reach is on by default, each behind
+# its own feature so any one can be dropped. None of these three has a clear
+# open license yet (see each provenance file):
+#   nh-zoning-atlas  New Hampshire Zoning Atlas (Saint Anselm College; no license stated)
+#   wa-zoning-atlas  Washington State Zoning Atlas (WA Commerce; terms of use, no license)
+#   transit-stops    measured access to major transit (BTS National Transit Map,
+#                    CC BY 3.0 US on the BTS item; agency table says public domain)
+# --no-default-features gives the clearly licensed build.
+default = ["ma-zoning-atlas", "nh-zoning-atlas", "wa-zoning-atlas", "transit-stops"]
 ma-zoning-atlas = []
+nh-zoning-atlas = []
+wa-zoning-atlas = []
+transit-stops = []
 
 [dependencies]
 condesate = "0.1.0"

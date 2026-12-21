@@ -7,14 +7,26 @@
 //! | --- | --- |
 //! | `GET /` | the single-page UI (`web/index.html`) |
 //! | `GET /api/states` | every state's code and name |
-//! | `GET /api/compare?state=PA` | baseline plus all five scenario estimates, with explanations |
-//! | `POST /api/ask` `{question, state}` | the panel's answer, experts consulted, models, audit trail, citation check |
+//! | `GET /api/compare?state=PA` | baseline plus all four scenario estimates, with explanations |
+//! | `GET /api/panel` | which model access the server offers (offline, own key, team password) |
+//! | `POST /api/panel/check` `{password}` | whether the password unlocks the team key (no quota used) |
+//! | `POST /api/ask` `{question, state, api_key?, password?}` | the panel's answer, experts consulted, models, audit trail, citation check |
+//!
+//! Model access for `/api/ask` ([`PanelAccess`]): a visitor's own OpenRouter
+//! key (`api_key`, used for that request only, never logged or stored); the
+//! team's key behind a shared password (`HOUSING_PANEL_PASSWORD`, with a daily
+//! question limit, `HOUSING_PANEL_DAILY_LIMIT`, default 200); otherwise the
+//! server's default panel. With no password set, the default panel is whatever
+//! the environment configures (live with `OPENROUTER_API_KEY`, else offline).
 
 use crate::engine::Assumptions;
+use crate::models::{Backend, Host, ModelPlan, Registry};
 use crate::ontology::Ontology;
 use crate::panel::Panel;
 use crate::state;
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
+use std::sync::Mutex;
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 
@@ -53,17 +65,15 @@ pub fn route_static(method: &str, path: &str) -> Option<Reply> {
         }),
         ("GET", "/api/states") => Some(json_reply(
             200,
-            json!(state::all()
+            json!(state::in_scope()
                 .iter()
                 .map(|s| json!({"abbr": s.abbr, "name": s.name}))
                 .collect::<Vec<_>>()),
         )),
         ("GET", "/api/compare") => {
-            let Some(s) = query_param(query, "state").and_then(state::find) else {
-                return Some(json_reply(
-                    400,
-                    json!({"error": "unknown or missing state"}),
-                ));
+            let q = query_param(query, "state").unwrap_or("");
+            let Some(s) = state::find_in_scope(q) else {
+                return Some(json_reply(400, json!({"error": state::out_of_scope(q)})));
             };
             let a = Assumptions::bundled();
             let cond = crate::forecast::Conditions::from_args(&serde_json::json!({
@@ -127,7 +137,7 @@ pub fn route_static(method: &str, path: &str) -> Option<Reply> {
         }
         ("GET", "/api/backtest") => {
             let b = crate::backtest::decade();
-            let st = query_param(query, "state").and_then(state::find);
+            let st = query_param(query, "state").and_then(state::find_in_scope);
             let series = st.and_then(|s| b.states.get(&s.fips));
             Some(json_reply(
                 200,
@@ -190,7 +200,172 @@ fn studies_in(text: &str) -> Value {
     Value::Object(out)
 }
 
-async fn ask(panel: &Panel, body: &str) -> Reply {
+/// Which models answer `/api/ask`, and who pays for them.
+pub struct PanelAccess {
+    ontology: &'static Ontology,
+    /// Used when a request brings neither its own key nor the password.
+    default: Panel,
+    /// The team's live panel, for requests with the right password.
+    team: Option<Panel>,
+    password: Option<String>,
+    daily_limit: u32,
+    /// (day number, questions answered with the team key that day).
+    used: Mutex<(u64, u32)>,
+}
+
+impl PanelAccess {
+    /// From the environment: `OPENROUTER_API_KEY` (and the other `HOUSING_*`
+    /// model settings), `HOUSING_PANEL_PASSWORD`, `HOUSING_PANEL_DAILY_LIMIT`.
+    pub fn from_env(ontology: &'static Ontology) -> anyhow::Result<Self> {
+        let var = |k: &str| std::env::var(k).ok().filter(|v| !v.trim().is_empty());
+        let live = Panel::from_env(ontology)?;
+        let limit = var("HOUSING_PANEL_DAILY_LIMIT")
+            .and_then(|v| v.trim().parse().ok())
+            .unwrap_or(200);
+        Ok(Self::new(
+            ontology,
+            live,
+            var("HOUSING_PANEL_PASSWORD"),
+            limit,
+        ))
+    }
+
+    /// With a password and a live panel, the live panel needs the password and
+    /// visitors without it get the offline models.
+    pub fn new(
+        ontology: &'static Ontology,
+        live: Panel,
+        password: Option<String>,
+        daily_limit: u32,
+    ) -> Self {
+        let gated = password.is_some() && live.plan().backend.host().is_some();
+        let (default, team) = if gated {
+            (Panel::offline(ontology), Some(live))
+        } else {
+            (live, None)
+        };
+        Self {
+            ontology,
+            default,
+            team,
+            password: if gated { password } else { None },
+            daily_limit,
+            used: Mutex::new((0, 0)),
+        }
+    }
+
+    pub fn offline(ontology: &'static Ontology) -> Self {
+        Self::new(ontology, Panel::offline(ontology), None, 0)
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.team {
+            Some(t) => format!(
+                "{}; team models behind a password: {}",
+                self.default.plan().describe(),
+                t.plan().describe()
+            ),
+            None => self.default.plan().describe(),
+        }
+    }
+
+    fn info(&self) -> Value {
+        json!({
+            "default": if self.default.plan().backend.host().is_some() { "live" } else { "offline" },
+            "own_key": cfg!(feature = "llm"),
+            "password": self.team.is_some(),
+            "daily_limit": self.team.as_ref().map(|_| self.daily_limit),
+        })
+    }
+
+    /// Constant-time comparison, so response timing doesn't reveal the password.
+    fn password_ok(&self, given: &str) -> bool {
+        let Some(want) = &self.password else {
+            return false;
+        };
+        let (a, b) = (want.as_bytes(), given.as_bytes());
+        let mut diff = a.len() ^ b.len();
+        for i in 0..a.len().max(b.len()) {
+            diff |= (a.get(i).copied().unwrap_or(0) ^ b.get(i).copied().unwrap_or(0)) as usize;
+        }
+        diff == 0
+    }
+
+    /// Count one team-key question against today's limit.
+    fn take_quota(&self) -> bool {
+        let day = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() / 86_400);
+        let mut used = self.used.lock().unwrap_or_else(|e| e.into_inner());
+        if used.0 != day {
+            *used = (day, 0);
+        }
+        if used.1 >= self.daily_limit {
+            return false;
+        }
+        used.1 += 1;
+        true
+    }
+
+    /// A panel on the visitor's own OpenRouter key, for one request.
+    fn own_key(&self, key: &str) -> Result<Panel, String> {
+        let ok = key.starts_with("sk-or-")
+            && (20..=200).contains(&key.len())
+            && key.bytes().all(|b| b.is_ascii_graphic());
+        if !ok {
+            return Err(
+                "That doesn't look like an OpenRouter key (they start with sk-or-).".into(),
+            );
+        }
+        let backend = Backend::OpenAiCompat {
+            host: Host::OpenRouter,
+            base_url: Host::OpenRouter
+                .default_base_url()
+                .unwrap_or("https://openrouter.ai/api/v1")
+                .to_string(),
+            api_key: Some(key.to_string()),
+        };
+        let plan = ModelPlan::resolve(
+            Registry::bundled(),
+            backend,
+            None,
+            None,
+            None,
+            &BTreeMap::new(),
+            &Panel::domain_ids(self.ontology),
+        )
+        .map_err(|e| e.to_string())?;
+        Panel::new(self.ontology, plan).map_err(|e| e.to_string())
+    }
+}
+
+/// `POST /api/panel/check {password}`: does the password unlock the team
+/// key? Lets the page confirm it before a question is asked. Uses no quota;
+/// a wrong password waits a moment so guessing doesn't scale.
+async fn check_password(access: &PanelAccess, body: &str) -> Reply {
+    let pw = serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| {
+            v.get("password")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .unwrap_or_default();
+    if access.team.is_none() {
+        return json_reply(
+            400,
+            json!({"ok": false, "error": "This server has no team key."}),
+        );
+    }
+    if access.password_ok(pw.trim()) {
+        json_reply(200, json!({"ok": true}))
+    } else {
+        tokio::time::sleep(std::time::Duration::from_millis(750)).await;
+        json_reply(401, json!({"ok": false, "error": "Wrong password."}))
+    }
+}
+
+async fn ask(access: &PanelAccess, body: &str) -> Reply {
     let Ok(req) = serde_json::from_str::<Value>(body) else {
         return json_reply(400, json!({"error": "body must be JSON {question, state}"}));
     };
@@ -203,6 +378,42 @@ async fn ask(panel: &Panel, body: &str) -> Reply {
         return json_reply(400, json!({"error": "question is required"}));
     }
     let st = req.get("state").and_then(Value::as_str);
+    let field = |k: &str| {
+        req.get(k)
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|v| !v.is_empty())
+    };
+    let own;
+    let (panel, mode) = if let Some(key) = field("api_key") {
+        match access.own_key(key) {
+            Ok(p) => {
+                own = p;
+                (&own, "own_key")
+            }
+            Err(e) => return json_reply(400, json!({"error": e})),
+        }
+    } else if let Some(pw) = field("password") {
+        let Some(team) = access.team.as_ref() else {
+            return json_reply(
+                400,
+                json!({"error": "This server has no team key; use your own OpenRouter key or the offline models."}),
+            );
+        };
+        if !access.password_ok(pw) {
+            return json_reply(401, json!({"error": "Wrong password."}));
+        }
+        if !access.take_quota() {
+            return json_reply(
+                429,
+                json!({"error": "The team key's daily question limit is reached. Try again tomorrow, or use your own OpenRouter key."}),
+            );
+        }
+        (team, "team")
+    } else {
+        let live = access.default.plan().backend.host().is_some();
+        (&access.default, if live { "live" } else { "offline" })
+    };
     match panel.ask_for_state(question, st).await {
         Ok(a) => json_reply(
             200,
@@ -217,13 +428,14 @@ async fn ask(panel: &Panel, body: &str) -> Reply {
                     "label": Ontology::bundled().domain(id).map_or(id.as_str(), |d| d.label.as_str()),
                 })).collect::<Vec<_>>(),
                 "studies": studies_in(&a.text),
+                "access": mode,
             }),
         ),
         Err(e) => json_reply(500, json!({"error": e.to_string()})),
     }
 }
 
-async fn handle(panel: &Panel, stream: tokio::net::TcpStream) -> anyhow::Result<()> {
+async fn handle(access: &PanelAccess, stream: tokio::net::TcpStream) -> anyhow::Result<()> {
     let (read, mut write) = stream.into_split();
     let mut reader = BufReader::new(read);
     let mut request_line = String::new();
@@ -248,12 +460,18 @@ async fn handle(panel: &Panel, stream: tokio::net::TcpStream) -> anyhow::Result<
     }
     let reply = if content_length > MAX_BODY {
         json_reply(413, json!({"error": "request too large"}))
+    } else if method == "GET" && path == "/api/panel" {
+        json_reply(200, access.info())
+    } else if method == "POST" && path == "/api/panel/check" {
+        let mut body = vec![0u8; content_length];
+        reader.read_exact(&mut body).await?;
+        check_password(access, &String::from_utf8_lossy(&body)).await
     } else if let Some(r) = route_static(&method, &path) {
         r
     } else {
         let mut body = vec![0u8; content_length];
         reader.read_exact(&mut body).await?;
-        ask(panel, &String::from_utf8_lossy(&body)).await
+        ask(access, &String::from_utf8_lossy(&body)).await
     };
     let head = format!(
         "HTTP/1.1 {} {}\r\ncontent-type: {}\r\ncontent-length: {}\r\ncache-control: no-store\r\nx-content-type-options: nosniff\r\nconnection: close\r\n\r\n",
@@ -261,8 +479,10 @@ async fn handle(panel: &Panel, stream: tokio::net::TcpStream) -> anyhow::Result<
         match reply.status {
             200 => "OK",
             400 => "Bad Request",
+            401 => "Unauthorized",
             404 => "Not Found",
             413 => "Payload Too Large",
+            429 => "Too Many Requests",
             _ => "Internal Server Error",
         },
         reply.content_type,
@@ -274,17 +494,19 @@ async fn handle(panel: &Panel, stream: tokio::net::TcpStream) -> anyhow::Result<
     Ok(())
 }
 
-/// Serve until the process is stopped.
-pub async fn serve(panel: &'static Panel, port: u16) -> anyhow::Result<()> {
-    let listener = TcpListener::bind(("127.0.0.1", port)).await?;
+/// Serve until the process is stopped. Listens on `host` (127.0.0.1 locally;
+/// 0.0.0.0 inside a container, where the platform's load balancer is the only
+/// way in).
+pub async fn serve(access: &'static PanelAccess, host: &str, port: u16) -> anyhow::Result<()> {
+    let listener = TcpListener::bind((host, port)).await?;
     eprintln!(
-        "housing-web: http://127.0.0.1:{port}  ({})",
-        panel.plan().describe()
+        "housing-web: listening on {host}:{port}, open http://127.0.0.1:{port}  ({})",
+        access.describe()
     );
     loop {
         let (stream, _) = listener.accept().await?;
         tokio::spawn(async move {
-            if let Err(e) = handle(panel, stream).await {
+            if let Err(e) = handle(access, stream).await {
                 eprintln!("housing-web: {e}");
             }
         });
@@ -302,24 +524,24 @@ mod tests {
         assert!(r.body.contains("<title>"));
         let r = route_static("GET", "/api/states").unwrap();
         let v: Value = serde_json::from_str(&r.body).unwrap();
-        assert_eq!(v.as_array().unwrap().len(), 51);
+        assert_eq!(v.as_array().unwrap().len(), 4);
     }
 
     #[test]
-    fn compare_returns_baseline_and_five_scenarios() {
-        let r = route_static("GET", "/api/compare?state=PA").unwrap();
+    fn compare_returns_baseline_and_four_scenarios() {
+        let r = route_static("GET", "/api/compare?state=MA").unwrap();
         assert_eq!(r.status, 200);
         let v: Value = serde_json::from_str(&r.body).unwrap();
-        assert_eq!(v["scenarios"].as_array().unwrap().len(), 5);
+        assert_eq!(v["scenarios"].as_array().unwrap().len(), 4);
         assert_eq!(
             v["baseline"]["central"],
-            state::find("PA").unwrap().baseline().central
+            state::find("MA").unwrap().baseline().central
         );
         assert!(v["scenarios"][0]["explanation"]
             .as_str()
             .unwrap()
             .starts_with("MODEL ESTIMATE"));
-        assert_eq!(v["counties"], 67);
+        assert_eq!(v["counties"], 14);
         for sc in v["scenarios"].as_array().unwrap() {
             let done = sc["completed"]["central"].as_f64().unwrap();
             assert!(done > 0.0 && done <= sc["central"].as_f64().unwrap());
@@ -343,10 +565,10 @@ mod tests {
 
     #[test]
     fn backtest_route_returns_state_and_national_series() {
-        let r = route_static("GET", "/api/backtest?state=PA").unwrap();
+        let r = route_static("GET", "/api/backtest?state=MA").unwrap();
         assert_eq!(r.status, 200);
         let v: Value = serde_json::from_str(&r.body).unwrap();
-        assert_eq!(v["state"]["abbr"], "PA");
+        assert_eq!(v["state"]["abbr"], "MA");
         assert_eq!(v["state_series"]["actual"].as_array().unwrap().len(), 16);
         assert_eq!(v["national_by_year"].as_array().unwrap().len(), 10);
         assert_eq!(v["timing"].as_array().unwrap().len(), 28);
@@ -374,16 +596,75 @@ mod tests {
 
     #[tokio::test]
     async fn ask_runs_the_panel() {
-        let panel = Panel::offline(crate::ontology::Ontology::bundled());
+        let access = PanelAccess::offline(crate::ontology::Ontology::bundled());
         let r = ask(
-            &panel,
-            r#"{"question":"How many ADUs could a state law add?","state":"PA"}"#,
+            &access,
+            r#"{"question":"How many ADUs could a state law add?","state":"NH"}"#,
         )
         .await;
         assert_eq!(r.status, 200);
         let v: Value = serde_json::from_str(&r.body).unwrap();
         assert_eq!(v["consulted"][0], "adu");
+        assert_eq!(v["access"], "offline");
         assert!(!v["audit"].as_array().unwrap().is_empty());
-        assert_eq!(ask(&panel, "{}").await.status, 400);
+        assert_eq!(ask(&access, "{}").await.status, 400);
+    }
+
+    #[tokio::test]
+    async fn keys_and_passwords_are_checked() {
+        let o = crate::ontology::Ontology::bundled();
+        let access = PanelAccess::offline(o);
+        let q = |extra: &str| format!(r#"{{"question":"What do ADUs add?","state":"VT"{extra}}}"#);
+        // Not an OpenRouter key: rejected before any network call.
+        let r = ask(&access, &q(r#","api_key":"hunter2""#)).await;
+        assert_eq!(r.status, 400);
+        assert!(r.body.contains("sk-or-"));
+        // No team key on this server: a password is refused.
+        assert_eq!(ask(&access, &q(r#","password":"x""#)).await.status, 400);
+        assert_eq!(access.info()["password"], false);
+        assert_eq!(access.info()["default"], "offline");
+    }
+
+    #[tokio::test]
+    async fn password_check_endpoint() {
+        let o = crate::ontology::Ontology::bundled();
+        // No team key: refused.
+        let none = PanelAccess::offline(o);
+        assert_eq!(
+            check_password(&none, r#"{"password":"x"}"#).await.status,
+            400
+        );
+        // With a team panel and password: right one 200, wrong one 401.
+        let mut gated = PanelAccess::new(o, Panel::offline(o), None, 5);
+        gated.team = Some(Panel::offline(o));
+        gated.password = Some("open sesame".into());
+        assert_eq!(
+            check_password(&gated, r#"{"password":"open sesame"}"#)
+                .await
+                .status,
+            200
+        );
+        assert_eq!(
+            check_password(&gated, r#"{"password":"nope"}"#)
+                .await
+                .status,
+            401
+        );
+        assert_eq!(check_password(&gated, "not json").await.status, 401);
+        // Checking uses no quota.
+        assert!(gated.take_quota());
+    }
+
+    #[test]
+    fn password_compare_and_daily_limit() {
+        let o = crate::ontology::Ontology::bundled();
+        let mut access = PanelAccess::new(o, Panel::offline(o), None, 2);
+        access.password = Some("open sesame".into());
+        assert!(access.password_ok("open sesame"));
+        assert!(!access.password_ok("open sesam"));
+        assert!(!access.password_ok("open sesame!"));
+        assert!(!access.password_ok(""));
+        assert!(access.take_quota() && access.take_quota());
+        assert!(!access.take_quota(), "third question over a limit of 2");
     }
 }
