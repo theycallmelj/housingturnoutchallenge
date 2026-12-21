@@ -1,7 +1,7 @@
 import type { Scenario, DemoResult, SavedScenario, Objective, Constraint } from './scenario.ts';
 export const STORAGE_KEY = 'state-housing-policy-lab-v2';
 export interface RunSnapshot { scenario: Scenario; active: boolean; result?: DemoResult; prompt: string; response: string; goal?: {target: number; objective: Objective; constraint: Constraint}; view?: string }
-export interface ChatMessage { id: number; role: 'assistant' | 'user'; text: string; placeholders?: boolean; run?: RunSnapshot }
+export interface ChatMessage { id: number; role: 'assistant' | 'user'; text: string; placeholders?: boolean; run?: RunSnapshot; meta?: string[]; error?: boolean; pending?: boolean }
 export interface SavedChat { id: string; name: string; createdAt: string; messages: ChatMessage[]; scenario: Scenario; active: boolean; target: string; objective: Objective; constraint: Constraint }
 export interface SavedRun extends RunSnapshot { id: string; name: string; createdAt: string }
 export interface LocalSession { version: 2; scenario: Scenario; active: boolean; saved: SavedScenario[]; messages: ChatMessage[]; chats: SavedChat[]; runs: SavedRun[]; target: string; objective: Objective; constraint: Constraint }

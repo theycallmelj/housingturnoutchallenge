@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { parseAnswer } from './answerFormat';
+import type { Block, Inline } from './answerFormat';
 import { loadLive, LIVE_STATES, DEMO_LABEL, OUTCOME, createScenario, exampleScenario, applyPreset, demoAdapter, policyIds, policyNames, prompts, scriptDemoAssistant, settingSummary } from './demoEngine';
 import type { Scenario, PolicyId, SavedScenario, Objective, Constraint, SearchPackage } from './demoEngine';
 import { Documents } from './Documents';
@@ -61,17 +63,73 @@ function readAccess(): Access {
 }
 function saveAccess(a: Access) { try { sessionStorage.setItem(ACCESS_KEY, a.mode); } catch { /* storage unavailable */ } }
 function AccessSettings({ access, setAccess, info }: { access: Access; setAccess: (a: Access) => void; info: PanelInfo | null }) {
-  const set = (patch: Partial<Access>) => setAccess({ ...access, ...patch });
-  const label = info?.default === 'live' ? 'Server models (free to you)' : 'Offline models (free)';
-  return <details className="assistant-disclaimer access-settings" open={access.mode !== 'default'}>
-    <summary>AI access: <b>{access.mode === 'own_key' ? 'your OpenRouter key' : access.mode === 'team' ? 'team password' : label.toLowerCase()}</b></summary>
-    <label><input type="radio" name="ai-access" checked={access.mode === 'default'} onChange={() => set({ mode: 'default' })}/> {label}</label>
-    {info?.own_key !== false && <label><input type="radio" name="ai-access" checked={access.mode === 'own_key'} onChange={() => set({ mode: 'own_key' })}/> My OpenRouter key</label>}
-    {access.mode === 'own_key' && <input type="password" autoComplete="off" placeholder="sk-or-…" aria-label="Your OpenRouter API key" value={access.key} onChange={e => set({ key: e.target.value })}/>}
-    {info?.password && <label><input type="radio" name="ai-access" checked={access.mode === 'team'} onChange={() => set({ mode: 'team' })}/> Team password</label>}
-    {access.mode === 'team' && <input type="password" autoComplete="off" placeholder="Password" aria-label="Team password" value={access.password} onChange={e => set({ password: e.target.value })}/>}
-    <span>{access.mode === 'own_key' ? 'Your key is kept only in memory on this page (gone when you close or reload it) and sent with each question over HTTPS. The server uses it for that answer only and never stores it. OpenRouter bills your account.' : access.mode === 'team' ? `Uses the team's OpenRouter key${info?.daily_limit ? `, up to ${info.daily_limit} questions a day in total` : ''}.` : 'Answers from deterministic offline models. Numbers always come from the model, whichever option you choose.'}</span>
-  </details>;
+  const [draft, setDraft] = useState('');
+  const [state, setState] = useState<'idle' | 'checking' | 'ok' | 'bad'>('idle');
+  const [message, setMessage] = useState('');
+  const [open, setOpen] = useState(false);
+  const live = info?.default === 'live';
+  const status = access.mode === 'team' && access.password ? { cls: 'live', text: 'Live models · team key' }
+    : access.mode === 'own_key' && access.key ? { cls: 'live', text: 'Live models · your key' }
+    : live ? { cls: 'live', text: 'Live models' } : { cls: 'free', text: 'Offline models · free' };
+  const choose = (mode: Access['mode']) => { setAccess({ mode, key: mode === 'own_key' ? access.key : '', password: mode === 'team' ? access.password : '' }); setDraft(''); setState('idle'); setMessage(''); };
+  async function unlock(e: React.FormEvent) {
+    e.preventDefault();
+    const value = draft.trim();
+    if (!value) return;
+    if (access.mode === 'own_key') {
+      if (!/^sk-or-\S{10,}$/.test(value)) { setState('bad'); setMessage('OpenRouter keys start with sk-or-. Copy it from openrouter.ai/keys.'); return; }
+      setAccess({ ...access, key: value }); setState('ok'); setMessage(''); setDraft(''); setTimeout(() => setOpen(false), 1400); return;
+    }
+    setState('checking');
+    try {
+      const r = await fetch('/api/panel/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: value }) });
+      if (r.ok) { setAccess({ ...access, password: value }); setState('ok'); setMessage(''); setDraft(''); setTimeout(() => setOpen(false), 1400); }
+      else { setState('bad'); setMessage(r.status === 401 ? "That password didn't work. Check it and try again." : 'The server has no team key set up.'); }
+    } catch { setState('bad'); setMessage("Couldn't reach the server. Try again."); }
+  }
+  const needsInput = (access.mode === 'team' && !access.password) || (access.mode === 'own_key' && !access.key);
+  const unlocked = (access.mode === 'team' && access.password) || (access.mode === 'own_key' && access.key);
+  return <section className="access-card" aria-label="AI access">
+    <button className="access-head" aria-expanded={open || needsInput} onClick={() => setOpen(v => !v)}>
+      <span className={`access-dot ${status.cls}`} aria-hidden="true"/>
+      <span><small>AI answers</small><b>{status.text}</b></span>
+      <span className="access-change">{open || needsInput ? 'Close' : 'Change'}</span>
+    </button>
+    {(open || needsInput) && <div className="access-body">
+      <div className="access-options" role="radiogroup" aria-label="How the AI answers run">
+        <button role="radio" aria-checked={access.mode === 'default'} className={access.mode === 'default' ? 'selected' : ''} onClick={() => choose('default')}>{live ? 'Server' : 'Free'}</button>
+        {info?.password && <button role="radio" aria-checked={access.mode === 'team'} className={access.mode === 'team' ? 'selected' : ''} onClick={() => choose('team')}>Team password</button>}
+        {info?.own_key !== false && <button role="radio" aria-checked={access.mode === 'own_key'} className={access.mode === 'own_key' ? 'selected' : ''} onClick={() => choose('own_key')}>My key</button>}
+      </div>
+      {access.mode === 'default' && <p className="access-help">{live ? 'Live models run on this server.' : 'Offline models answer for free. They cite the same studies and numbers, with shorter answers.'}</p>}
+      {access.mode !== 'default' && (unlocked
+        ? <div className="access-ok"><span>✓ {access.mode === 'team' ? 'Unlocked: live models on the team key.' : 'Your key is set: live models, billed to your OpenRouter account.'}</span><button className="text-button" onClick={() => choose('default')}>{access.mode === 'team' ? 'Lock' : 'Remove key'}</button></div>
+        : <form className="access-form" onSubmit={unlock}>
+            <label htmlFor="access-secret">{access.mode === 'team' ? 'Team password' : 'Your OpenRouter key'}</label>
+            <div>
+              <input id="access-secret" type="password" autoComplete="off" autoFocus placeholder={access.mode === 'team' ? 'Enter the password' : 'sk-or-…'} value={draft} onChange={e => { setDraft(e.target.value); setState('idle'); setMessage(''); }} aria-invalid={state === 'bad'} aria-describedby="access-msg"/>
+              <button type="submit" className="button primary" disabled={!draft.trim() || state === 'checking'}>{state === 'checking' ? 'Checking…' : access.mode === 'team' ? 'Unlock' : 'Use key'}</button>
+            </div>
+            <p id="access-msg" className={state === 'bad' ? 'access-error' : 'access-help'} role={state === 'bad' ? 'alert' : undefined}>{state === 'bad' ? message : access.mode === 'team' ? `Ask your team for the password. ${info?.daily_limit ? `Shared limit: ${info.daily_limit} questions a day.` : ''}` : 'Kept only on this page, never saved. Used for your questions only.'}</p>
+          </form>)}
+    </div>}
+  </section>;
+}
+
+function Inlines({ parts }: { parts: Inline[] }) {
+  return <>{parts.map((p, i) => p.kind === 'bold' ? <b key={i}>{p.text}</b> : p.kind === 'code' ? <code key={i}>{p.text}</code> : p.kind === 'link' ? <a key={i} href={p.href} target="_blank" rel="noreferrer noopener">{p.text}</a> : <React.Fragment key={i}>{p.text}</React.Fragment>)}</>;
+}
+function Blocks({ blocks }: { blocks: Block[] }) {
+  return <>{blocks.map((b, i) => b.kind === 'para' ? <p key={i}>{b.label && <b className="answer-label">{b.label}: </b>}<Inlines parts={b.inlines}/></p>
+    : b.kind === 'list' ? React.createElement(b.ordered ? 'ol' : 'ul', { key: i }, b.items.map((it, j) => <li key={j}><Inlines parts={it}/></li>))
+    : <div className="answer-table" key={i}><table><thead><tr>{b.head.map((h, j) => <th key={j}>{h}</th>)}</tr></thead><tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>)}</>;
+}
+/** A panel answer as sections; long reference sections (the state profile, raw evidence) start folded. */
+function AnswerView({ text }: { text: string }) {
+  const sections = parseAnswer(text);
+  return <div className="answer">{sections.map((sec, i) => !sec.title
+    ? <Blocks key={i} blocks={sec.blocks}/>
+    : <details key={i} className="answer-section" open={!/^(statewide baseline|evidence|sources)|profile/i.test(sec.title)}><summary>{sec.title}</summary><Blocks blocks={sec.blocks}/></details>)}</div>;
 }
 function App() {
   const [page, setPage] = useState<'landing' | 'workspace'>('landing');
@@ -132,22 +190,22 @@ function App() {
   }
   async function askPanel(input: string) {
     const id = Date.now();
-    setMessages(m => [...m, { id, role: 'user', text: input }, { id: id + 1, role: 'assistant', text: 'Consulting the experts…' }]);
+    setMessages(m => [...m, { id, role: 'user', text: input }, { id: id + 1, role: 'assistant', text: 'Consulting the experts…', pending: true }]);
     setChat(''); setAsking(true);
     const body: Record<string, string> = { question: input, state: LIVE_STATES[scenario.state] ?? 'MA' };
     if (access.mode === 'own_key' && access.key.trim()) body.api_key = access.key.trim();
     if (access.mode === 'team' && access.password) body.password = access.password;
-    let text: string;
+    let text: string; let meta: string[] | undefined; let error = false;
     try {
       const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       const a = await r.json();
       if (!r.ok) throw new Error(a.error ?? `HTTP ${r.status}`);
       const how = a.access === 'own_key' ? 'your OpenRouter key' : a.access === 'team' ? 'the team key' : a.access === 'live' ? 'live models' : 'offline models';
-      text = `${a.text}\n\nExperts: ${(a.consulted ?? []).join(', ') || 'none'} · ${how} · ${(a.citation_issues ?? []).length ? `${a.citation_issues.length} figure(s) flagged by the citation check` : 'citation check passed'}`;
+      text = a.text; meta = [`Experts: ${(a.consulted ?? []).join(', ') || 'none'}`, how, (a.citation_issues ?? []).length ? `${a.citation_issues.length} figure(s) flagged by the citation check` : 'Citation check passed'];
     } catch (e) {
-      text = `The expert panel didn't answer: ${e instanceof Error ? e.message : String(e)}`;
+      text = `The expert panel didn't answer: ${e instanceof Error ? e.message : String(e)}`; error = true;
     }
-    setMessages(m => m.map(x => x.id === id + 1 ? { ...x, text } : x));
+    setMessages(m => m.map(x => x.id === id + 1 ? { ...x, text, meta, error, pending: false } : x));
     setAsking(false);
   }
   function saveChat() { setSaveName('Conversation ' + String(chats.length + 1).padStart(2,'0')); setModal('save-chat'); }
@@ -205,7 +263,7 @@ function App() {
         {tab === 'Start from the end' && <><div className="result-heading"><div><span className="eyebrow">EXPLORE ALTERNATIVES</span><h2>Start from the end</h2></div></div><p className="section-intro">Start with the outcome you want. Enter a housing target and constraints, then explore different policy proposals that could fit your needs. This demo searches up to 31 defined benchmark combinations only; it does not optimize arbitrary policy designs.</p><div className="assistant-inline"><b>Need more specific recommendations?</b><p>Use the AI assistant to describe your goals, priorities and constraints in more detail. The scripted demo supports targets, capacity versus permitted units, at most two reforms, and transit inclusion.</p><button className="text-button" onClick={()=>openAssistant('Find proposals that add ' + target + (objective === 'capacity' ? ' additional capacity' : ' permitted units') + (constraint === 'fewer' ? ' with at most two reforms.' : constraint === 'transit' ? ' with transit included.' : '.'))}>Work through my goal with the assistant ↗</button></div><form className="surface goal-form" onSubmit={e => { e.preventDefault(); const rows = demoAdapter.search(scenario, Number(target), objective, constraint); setSearchResults(rows); setSearchDescription(`${fmt(Number(target))} ${objective === 'capacity' ? 'additional capacity' : 'incremental permitted units'} · ${constraint === 'any' ? 'any package' : constraint === 'fewer' ? 'at most 2 reforms' : 'transit included'}`); setActive(true); }}><label>Goal objective<select value={objective} onChange={e => setObjective(e.target.value as Objective)}><option value="permitted">Incremental permitted units · 5 years</option><option value="capacity">Additional modeled capacity</option></select></label><label htmlFor="target">Example target</label><input id="target" type="number" min="1" max="1000000000" step="1" required value={target} onChange={e => setTarget(e.target.value)}/><label>Package constraint<select value={constraint} onChange={e => setConstraint(e.target.value as Constraint)}><option value="any">Any supported combination</option><option value="fewer">Fewer reform switches · at most 2</option><option value="transit">Transit-focused · must include transit</option></select></label><button className="button primary" type="submit">Search demo presets <Icon name="arrow" size={17}/></button></form>{searchResults !== null && <div className="goal-results" aria-live="polite"><h3>{searchResults.length ? `${searchResults.length} example alternatives` : 'Target not met by these presets'}</h3><p className="muted">Searched: {searchDescription}</p>{searchResults.length === 0 ? <div className="empty-state compact"><Icon name="chart" size={28}/><p>No supported demonstration package meets this target with the selected constraint. Lower the target or relax the constraint. This is not a policy feasibility finding.</p></div> : searchResults.map((row, i) => <article className="surface package-option" key={i}><div className="card-title"><h3>Alternative {String(i + 1).padStart(2, '0')}</h3><span className="badge neutral">{row.switches} reforms</span></div><div className="package-stats"><b>+{fmt(row.result.incremental)}<small>permitted units</small></b><b>+{fmt(row.result.capacity)}<small>additional capacity</small></b></div>{policyIds.filter(id => row.scenario[id].enabled).map(id => <p className="package-setting" key={id}><b>{policyNames[id]}</b><span>{settingSummary(row.scenario, id)}</span></p>)}<p className="muted">Difference from your current package: {fmt(row.result.incremental - result.incremental)} incremental permitted units.</p><button className="text-button" onClick={() => { update(structuredClone(row.scenario)); setActive(true); goTab('Results'); setNotice('Demonstration alternative loaded.'); }}>Use this example package →</button></article>)}<p className="demo-note">Shared assumptions: the state's baseline under today's rules, statewide eligibility, benchmark settings and arbitrary interaction coefficients. {DEMO_LABEL}</p><button className="text-button" onClick={() => assumptions()}>View documented assumptions ↗</button></div>}</>}
         {tab === 'Sources and assumptions' && <><div className="result-heading"><div><span className="eyebrow">METHODS & PROVENANCE</span><h2>Sources and assumptions</h2></div></div><div className="surface source-placeholder"><span className="status-ring"/><h3>{demoAdapter.retrievePolicy(scenario.state).message}</h3><p>No current-law claims are made for {scenario.state}. Intended fields below are explicitly placeholders.</p><div className="placeholder-fields"><span>Source title · placeholder</span><span>Issuing agency · placeholder</span><span>Source URL · placeholder</span><span>Retrieval date · placeholder</span></div></div><Assumptions/><div className="coverage"><p>Coverage will be shown after verified data are connected</p></div></>}
         </section>
-        <aside className="assistant-panel" aria-label="AI policy assistant"><div className="assistant-heading"><span className="assistant-symbol"><Icon name="spark" size={19}/></span><div><h2>AI policy assistant</h2><p>Expert panel · answers from the model and published studies</p></div><span className="local-dot" title="Local only"/></div><AccessSettings access={access} setAccess={setAccess} info={panelInfo}/><div className="assistant-tools"><button onClick={saveChat}>Save chat</button><button onClick={()=>setModal('library')}>Saved work ({chats.length+runs.length})</button><button onClick={()=>{setMessages([welcome]);setUndo(null);setNotice('New chat started. Your current package is retained.');}}>New chat</button></div><details className="assistant-context"><summary>In sync · {enabledCount} reforms · {scenario.state}</summary><p>Viewing: {tab} · Goal: {Number(target).toLocaleString()} {objective === 'capacity' ? 'capacity' : 'incremental permits'}</p>{policyIds.map(id=><p key={id}><b>{policyNames[id]}:</b> {settingSummary(scenario,id)}</p>)}<p>{attachedDocument ? 'Attached: ' + attachedDocument.name : 'No document attached'}{documentDraft ? ' · translation preview pending' : ''}</p><p>{activity}</p></details><div className="chat-messages" aria-live="polite" aria-relevant="additions">{messages.map(m => <article key={m.id} className={`message ${m.role}`}><span>{m.role === 'assistant' ? 'POLICY LAB' : 'YOU'}</span><p>{m.text}</p>{m.placeholders && <div className="citation-placeholder"><b>Intended cited-answer layout</b><p>Policy summary: placeholder</p><p>Source title / issuing agency: placeholder</p><p>Source link / retrieval date: placeholder</p></div>}{m.run && <button className="save-run-button" onClick={()=>saveRun(m.run!)}>Save this run</button>}{undo?.id === m.id && <button className="undo-button" onClick={() => { setScenario(undo.scenario); setActive(undo.active); setActivity('Undid the assistant change; controls and results restored.'); setUndo(null); setMessages(v => [...v, { id: Date.now(), role: 'assistant', text: 'Undid the last assistant change. Your previous scenario has been restored.' }]); }}>↶ Undo this change</button>}</article>)}<div ref={chatEnd}/></div><details className="suggestions" open><summary>Try a suggested prompt</summary><div>{prompts.map(p => <button key={p} onClick={() => send(p)}>{p}<span>↗</span></button>)}</div></details><form className="chat-form" onSubmit={e => { e.preventDefault(); send(chat); }}><label className="sr-only" htmlFor="chat-input">Message the scripted assistant</label><textarea id="chat-input" rows={2} placeholder="Ask about this example package…" value={chat} onChange={e => setChat(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chat); } }}/><button type="submit" aria-label="Send message" disabled={!chat.trim()}><Icon name="arrow" size={19}/></button></form><small className="chat-footer">Saved on this browser · export to share saved work</small></aside>
+        <aside className="assistant-panel" aria-label="AI policy assistant"><div className="assistant-heading"><span className="assistant-symbol"><Icon name="spark" size={19}/></span><div><h2>AI policy assistant</h2><p>Expert panel · answers from the model and published studies</p></div><span className="local-dot" title="Local only"/></div><AccessSettings access={access} setAccess={setAccess} info={panelInfo}/><div className="assistant-tools"><button onClick={saveChat}>Save chat</button><button onClick={()=>setModal('library')}>Saved work ({chats.length+runs.length})</button><button onClick={()=>{setMessages([welcome]);setUndo(null);setNotice('New chat started. Your current package is retained.');}}>New chat</button></div><details className="assistant-context"><summary>In sync · {enabledCount} reforms · {scenario.state}</summary><p>Viewing: {tab} · Goal: {Number(target).toLocaleString()} {objective === 'capacity' ? 'capacity' : 'incremental permits'}</p>{policyIds.map(id=><p key={id}><b>{policyNames[id]}:</b> {settingSummary(scenario,id)}</p>)}<p>{attachedDocument ? 'Attached: ' + attachedDocument.name : 'No document attached'}{documentDraft ? ' · translation preview pending' : ''}</p><p>{activity}</p></details><div className="chat-messages" aria-live="polite" aria-relevant="additions">{messages.map(m => <article key={m.id} className={`message ${m.role}`}><span>{m.role === 'assistant' ? 'POLICY LAB' : 'YOU'}</span>{m.role === 'assistant' && !m.pending && !m.error ? <AnswerView text={m.text}/> : <p className={m.pending ? 'thinking' : m.error ? 'answer-error' : undefined}>{m.text}</p>}{m.meta && <div className="answer-meta">{m.meta.map(x => <span key={x}>{x}</span>)}</div>}{m.placeholders && <div className="citation-placeholder"><b>Intended cited-answer layout</b><p>Policy summary: placeholder</p><p>Source title / issuing agency: placeholder</p><p>Source link / retrieval date: placeholder</p></div>}{m.run && <button className="save-run-button" onClick={()=>saveRun(m.run!)}>Save this run</button>}{undo?.id === m.id && <button className="undo-button" onClick={() => { setScenario(undo.scenario); setActive(undo.active); setActivity('Undid the assistant change; controls and results restored.'); setUndo(null); setMessages(v => [...v, { id: Date.now(), role: 'assistant', text: 'Undid the last assistant change. Your previous scenario has been restored.' }]); }}>↶ Undo this change</button>}</article>)}<div ref={chatEnd}/></div><details className="suggestions" open><summary>Try a suggested prompt</summary><div>{prompts.map(p => <button key={p} onClick={() => send(p)}>{p}<span>↗</span></button>)}</div></details><form className="chat-form" onSubmit={e => { e.preventDefault(); send(chat); }}><label className="sr-only" htmlFor="chat-input">Message the scripted assistant</label><textarea id="chat-input" rows={2} placeholder="Ask about this example package…" value={chat} onChange={e => setChat(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(chat); } }}/><button type="submit" aria-label="Send message" disabled={!chat.trim()}><Icon name="arrow" size={19}/></button></form><small className="chat-footer">Saved on this browser · export to share saved work</small></aside>
       </div><div className="workspace-footer"><span>Independent team project · Local design prototype</span><button onClick={() => { reset(); setSaved([]); setMessages([welcome]); setTarget('6000'); setObjective('permitted'); setConstraint('any'); setChats([]);setRuns([]);setAttachedDocument(null);setDocumentDraft(null);setNotice('All saved work and local session data cleared.'); }}>Clear all local data</button><button onClick={() => setModal('about')}>Project information</button><button onClick={()=>setModal('share')}>Share prototype ↗</button></div>
     </main>}
     {notice && <div className="toast" role="status"><Icon name="check" size={18}/>{notice}<button aria-label="Dismiss notification" onClick={() => setNotice('')}><Icon name="close" size={16}/></button></div>}

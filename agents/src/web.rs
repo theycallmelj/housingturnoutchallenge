@@ -9,6 +9,7 @@
 //! | `GET /api/states` | every state's code and name |
 //! | `GET /api/compare?state=PA` | baseline plus all four scenario estimates, with explanations |
 //! | `GET /api/panel` | which model access the server offers (offline, own key, team password) |
+//! | `POST /api/panel/check` `{password}` | whether the password unlocks the team key (no quota used) |
 //! | `POST /api/ask` `{question, state, api_key?, password?}` | the panel's answer, experts consulted, models, audit trail, citation check |
 //!
 //! Model access for `/api/ask` ([`PanelAccess`]): a visitor's own OpenRouter
@@ -338,6 +339,32 @@ impl PanelAccess {
     }
 }
 
+/// `POST /api/panel/check {password}`: does the password unlock the team
+/// key? Lets the page confirm it before a question is asked. Uses no quota;
+/// a wrong password waits a moment so guessing doesn't scale.
+async fn check_password(access: &PanelAccess, body: &str) -> Reply {
+    let pw = serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|v| {
+            v.get("password")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        })
+        .unwrap_or_default();
+    if access.team.is_none() {
+        return json_reply(
+            400,
+            json!({"ok": false, "error": "This server has no team key."}),
+        );
+    }
+    if access.password_ok(pw.trim()) {
+        json_reply(200, json!({"ok": true}))
+    } else {
+        tokio::time::sleep(std::time::Duration::from_millis(750)).await;
+        json_reply(401, json!({"ok": false, "error": "Wrong password."}))
+    }
+}
+
 async fn ask(access: &PanelAccess, body: &str) -> Reply {
     let Ok(req) = serde_json::from_str::<Value>(body) else {
         return json_reply(400, json!({"error": "body must be JSON {question, state}"}));
@@ -435,6 +462,10 @@ async fn handle(access: &PanelAccess, stream: tokio::net::TcpStream) -> anyhow::
         json_reply(413, json!({"error": "request too large"}))
     } else if method == "GET" && path == "/api/panel" {
         json_reply(200, access.info())
+    } else if method == "POST" && path == "/api/panel/check" {
+        let mut body = vec![0u8; content_length];
+        reader.read_exact(&mut body).await?;
+        check_password(access, &String::from_utf8_lossy(&body)).await
     } else if let Some(r) = route_static(&method, &path) {
         r
     } else {
@@ -592,6 +623,36 @@ mod tests {
         assert_eq!(ask(&access, &q(r#","password":"x""#)).await.status, 400);
         assert_eq!(access.info()["password"], false);
         assert_eq!(access.info()["default"], "offline");
+    }
+
+    #[tokio::test]
+    async fn password_check_endpoint() {
+        let o = crate::ontology::Ontology::bundled();
+        // No team key: refused.
+        let none = PanelAccess::offline(o);
+        assert_eq!(
+            check_password(&none, r#"{"password":"x"}"#).await.status,
+            400
+        );
+        // With a team panel and password: right one 200, wrong one 401.
+        let mut gated = PanelAccess::new(o, Panel::offline(o), None, 5);
+        gated.team = Some(Panel::offline(o));
+        gated.password = Some("open sesame".into());
+        assert_eq!(
+            check_password(&gated, r#"{"password":"open sesame"}"#)
+                .await
+                .status,
+            200
+        );
+        assert_eq!(
+            check_password(&gated, r#"{"password":"nope"}"#)
+                .await
+                .status,
+            401
+        );
+        assert_eq!(check_password(&gated, "not json").await.status, 401);
+        // Checking uses no quota.
+        assert!(gated.take_quota());
     }
 
     #[test]
