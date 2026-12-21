@@ -20,6 +20,7 @@ PDFs are printed with headless Chrome. Set CHROME to its path if it isn't
 found. The script fails if a PDF is over its page limit.
 """
 
+import csv
 import json
 import math
 import os
@@ -66,16 +67,24 @@ def run_model(state, extra=()):
     return {e["scenario"]: e for e in json.loads(out)}
 
 
+def all_states():
+    """Every state the model covers (50 states and DC), from the committed baseline table."""
+    with open(ROOT / "data/derived/state_baseline.csv") as fh:
+        return [(r["abbr"], r["name"]) for r in csv.DictReader(fh)]
+
+
 def load():
     build_model()
-    results = {code: run_model(code) for code, _ in STATES}
+    everyone = [(code, name, run_model(code)) for code, name in all_states()]
+    by_code = {code: res for code, _, res in everyone}
+    results = {code: by_code[code] for code, _ in STATES}
     stress = {code: run_model(code, ["--rate-shift", str(STRESS["rate_shift"]),
                                      "--migration", str(STRESS["migration"])]) for code, _ in STATES}
     backtest = json.loads((ROOT / "data/derived/backtest.json").read_text())
     baseline_model = json.loads((ROOT / "data/derived/baseline_model.json").read_text())
     assumptions = json.loads((ROOT / "agents/assumptions/scenarios.json").read_text())
     ontology = json.loads((ROOT / "ontology/housing-ontology.json").read_text())
-    return results, stress, backtest, baseline_model, assumptions, ontology
+    return results, stress, backtest, baseline_model, assumptions, ontology, everyone
 
 
 # ---------------------------------------------------------------- formatting
@@ -164,6 +173,104 @@ def range_charts(results, width=460):
                    for code, name in STATES)
 
 
+def zoned(res):
+    """True if the state's ADU estimate uses a zoning atlas."""
+    return bool(res["adu"].get("zoning"))
+
+
+def spread(everyone):
+    """Per reform: (median, (lowest share, state), (highest share, state)) of central share of baseline."""
+    out = {}
+    for key, _, _ in SCENARIOS:
+        vals = sorted((share(res[key]), name) for _, name, res in everyone)
+        n = len(vals)
+        med = vals[n // 2][0] if n % 2 else (vals[n // 2 - 1][0] + vals[n // 2][0]) / 2
+        out[key] = (med, vals[0], vals[-1])
+    return out
+
+
+def ranks_first(everyone):
+    """How many states each reform adds the most homes in (central)."""
+    counts = {k: 0 for k, _, _ in SCENARIOS}
+    for _, _, res in everyone:
+        counts[max(SCENARIOS, key=lambda sc: res[sc[0]]["central"])[0]] += 1
+    return counts
+
+
+def same_top_driver(everyone):
+    """True if, for each reform, the same assumption moves the estimate most in every state."""
+    return all(len({res[k]["sensitivity"][0]["assumption"] for _, _, res in everyone}) == 1 for k, _, _ in SCENARIOS)
+
+
+def strip_chart(everyone, width=900, row_h=44, font=12):
+    """Every state's central estimate as a share of its baseline, one row per reform. Example states in blue."""
+    featured = {c for c, _ in STATES}
+    left, right, top = 175, 70, 46
+    plot_w = width - left - right
+    height = top + row_h * len(SCENARIOS) + 28
+    top_share = max(share(res[k]) for _, _, res in everyone for k, _, _ in SCENARIOS)
+    step = 0.02 if top_share <= 0.12 else 0.05
+    x_max = math.ceil(top_share / step) * step
+
+    def x(v):
+        return left + plot_w * v / x_max
+
+    parts = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" width="{width}" '
+             f'height="{height}" font-family=\'{FONT}\' role="img" '
+             f'aria-label="Added homes as a share of baseline, every state, by reform">',
+             f'<circle cx="{left + 5}" cy="14" r="4" fill="#9c9c9c" opacity="0.6"/>'
+             f'<text x="{left + 14}" y="18" font-size="{font - 1}" fill="{INK}">One state or DC</text>'
+             f'<circle cx="{left + 150}" cy="14" r="5" fill="{BLUE}" stroke="#fff" stroke-width="1.5"/>'
+             f'<text x="{left + 160}" y="18" font-size="{font - 1}" fill="{INK}">Example states '
+             f'({", ".join(c for c, _ in STATES)})</text>']
+    t = 0.0
+    while t <= x_max + 1e-9:
+        gx = x(t)
+        parts.append(f'<line x1="{gx:.1f}" x2="{gx:.1f}" y1="{top - 6}" y2="{height - 24}" stroke="{GRID}"/>'
+                     f'<text x="{gx:.1f}" y="{height - 8}" font-size="{font - 1}" fill="{MUTED}" '
+                     f'text-anchor="middle">{100 * t:.0f}%</text>')
+        t += step
+    for i, (key, short, _) in enumerate(SCENARIOS):
+        cy = top + row_h * i + row_h / 2
+        parts.append(f'<text x="0" y="{cy + 4:.1f}" font-size="{font}" fill="{INK}">{esc(short)}</text>')
+        vals = sorted((share(res[key]), code) for code, _, res in everyone)
+        dots, blue = [], []
+        for j, (v, code) in enumerate(vals):
+            dy = ((j % 3) - 1) * 6
+            if code in featured:
+                blue.append(f'<circle cx="{x(v):.1f}" cy="{cy:.1f}" r="5" fill="{BLUE}" stroke="#fff" stroke-width="1.5"/>')
+            else:
+                dots.append(f'<circle cx="{x(v):.1f}" cy="{cy + dy:.1f}" r="3.5" fill="#9c9c9c" opacity="0.6"/>')
+        parts += dots + blue
+        (lo, lo_c), (hi, hi_c) = vals[0], vals[-1]
+        parts.append(f'<text x="{x(hi) + 9:.1f}" y="{cy + 4:.1f}" font-size="{font - 2}" fill="{MUTED}">'
+                     f'{hi_c} {pct(hi)}</text>')
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def spread_table(everyone):
+    sp, first = spread(everyone), ranks_first(everyone)
+    rows = [(short, pct(sp[k][0]), f"{pct(sp[k][1][0])} ({esc(sp[k][1][1])})",
+             f"{pct(sp[k][2][0])} ({esc(sp[k][2][1])})", str(first[k]))
+            for k, short, _ in SCENARIOS]
+    return table(["Reform", "Median state", "Lowest", "Highest", "Adds the most in (states)"], rows)
+
+
+def appendix_table(everyone):
+    featured = {c for c, _ in STATES}
+    rows = []
+    for code, name, res in sorted(everyone, key=lambda t: t[1]):
+        label = f"<b>{esc(name)}</b>" if code in featured else esc(name)
+        if zoned(res):
+            label += " †"
+        cells = [label, r10(res["adu"]["baseline_central"])]
+        for k, _, _ in SCENARIOS:
+            cells.append(f'{r10(res[k]["central"])} <span class="muted">{pct(share(res[k]))}</span>')
+        rows.append(cells)
+    return table(["State", "Baseline"] + [short for _, short, _ in SCENARIOS], rows, cls="dense")
+
+
 def flow_diagram():
     steps = [
         ("Public data", "Census permits, population, ACS housing mix, FHFA prices, Treasury rates, zoning atlases"),
@@ -213,6 +320,11 @@ figure.chart svg {{ width: 100%; height: auto; }}
 a {{ color: #1a5fb4; text-decoration: none; }}
 img.wide {{ width: 100%; margin: 4pt 0; }}
 .pb {{ break-before: page; }}
+.muted {{ color: {MUTED}; }}
+table.dense {{ font-size: 7.8pt; }}
+.keep {{ break-inside: avoid; }}
+table.dense td, table.dense th {{ padding: 1.6pt 4pt; }}
+figure.strip svg {{ width: 100%; height: auto; }}
 """
 
 
@@ -256,7 +368,7 @@ def zoning_rows(results):
     return rows
 
 
-def results_table(results, with_completed=True):
+def results_table(results, show_share=True):
     head = ["Reform"] + [n for _, n in STATES]
     rows = []
     for key, short, _ in SCENARIOS:
@@ -264,7 +376,7 @@ def results_table(results, with_completed=True):
         for code, _ in STATES:
             e = results[code][key]
             cells.append(f'<b>{r10(e["central"])}</b><br><span class="small">{rng(e)}</span>'
-                         f'<br><span class="small">{pct(share(e))} of baseline</span>')
+                         + (f'<br><span class="small">{pct(share(e))} of baseline</span>' if show_share else ""))
         rows.append(cells)
     base = ["<i>Baseline, current rules</i>"]
     for code, _ in STATES:
@@ -277,7 +389,7 @@ def results_table(results, with_completed=True):
 
 # ---------------------------------------------------------------- 1. Model & Assumptions Overview
 
-def model_overview(results, stress, backtest, baseline_model, assumptions, ontology):
+def model_overview(results, stress, backtest, baseline_model, assumptions, ontology, everyone):
     f = facts(results, stress, backtest, assumptions)
     studies = {s["id"]: s for s in ontology["studies"]}
     yrs = f'{f["first_year"]}-{f["last_year"]}'
@@ -506,6 +618,16 @@ range.{clip_note(results)}</p>
 <p>Completions within the window are lower than permits, by more for multifamily reforms: for example,
 Washington's central transit-oriented density estimate is {r10(results["WA"]["tod"]["central"])} permits but
 {r10(results["WA"]["tod"]["completed_central"])} completed homes by {f["last_year"]}.</p>
+
+<h3>Every state</h3>
+<p>The model runs the same way for all {len(everyone) - 1} states and DC. The chart and table summarize every state's
+central estimate as a share of its own baseline; the appendix lists each state. Zoning atlases adjust the ADU and
+missing-middle estimates in {len([1 for _, _, r in everyone if zoned(r)])} of them
+({", ".join(n for _, n, r in everyone if zoned(r))}).</p>
+<figure class="strip">{strip_chart(everyone, width=700, row_h=40, font=11)}</figure>
+<p class="caption">Each dot is one state's central five-year estimate as a share of its baseline; the highest
+state is labeled. Blue: the four example states.</p>
+{spread_table(everyone)}
 """)
 
     # Sensitivity
@@ -537,7 +659,7 @@ ranked by how much they move the answer. The web tool shows this ranking for eve
 <h3>Most influential assumption, by reform (Massachusetts)</h3>
 {table(["Reform", "Assumption that moves it most", "Swing (others central)", "Central"], srows_ma,
        aligns=["l", "l", "r", "r"])}
-<p>{top_note}: the reform's headline response rate (ADU rate, missing-middle
+<p>{top_note}{" (and in every other state)" if same_top_driver(everyone) else ""}: the reform's headline response rate (ADU rate, missing-middle
 uplift, uplift near transit, parking uplift, fee-cut uplift). These are the values with the weakest direct
 evidence for a statewide U.S. reform, and they are where better state data would help most.</p>
 <h3>Economic conditions</h3>
@@ -614,13 +736,35 @@ flags any number in an answer that no model tool produced. AI coding assistance 
         authors = s["authors"] if isinstance(s["authors"], str) else ", ".join(s["authors"])
         refs.append(f'<li><span class="mono">{esc(sid)}</span>: {esc(authors)} ({esc(s["year"])}). '
                     f'<a href="{esc(s["url"])}">{esc(s["title"])}</a>. {esc(s.get("venue", ""))}</li>')
+    b.append(f"""
+<h2>Appendix: every state</h2>
+<p class="small">Additional units permitted over {yrs}, central estimate, with the share of the state's five-year
+baseline in grey. Low-high ranges for any state: <code>housing-model --state XX</code> or the web tool. Bold: the
+four example states. †: ADU and missing-middle estimates adjusted by a zoning atlas. Don't add across a row.</p>
+{appendix_table(everyone)}
+""")
     b.append(f'<h2>References cited by the assumptions</h2><ol class="small">{"".join(refs)}</ol>')
     return doc("Model and Assumptions Overview", "".join(b))
 
 
 # ---------------------------------------------------------------- 2. Policy Scenario Comparison
 
-def policy_comparison(results, stress, backtest, assumptions):
+def every_state_text(everyone):
+    sp, first = spread(everyone), ranks_first(everyone)
+    n = len(everyone)
+    lead = max(first, key=first.get)
+    others = [f"{SHORT[k].lower() if k != 'adu' else 'ADUs'} in {v}" for k, v in first.items() if v and k != lead]
+    zoned_names = [name for _, name, r in everyone if zoned(r)]
+    return (f"<p>The pattern is similar nationally. {SHORT[lead] if lead != 'adu' else 'ADUs'} add the most in "
+            f"{first[lead]} of the {n - 1} states and DC" + (f" ({', '.join(others)})" if others else "") +
+            f". The median state would gain {pct(sp['adu'][0])} more permitted homes from ADUs, "
+            f"{pct(sp['missing_middle'][0])} from missing middle and {pct(sp['tod'][0])} from transit-oriented "
+            f"density. Results differ by state mainly with the housing mix: reforms aimed at single-family lots add "
+            f"more where detached homes dominate, and transit and parking reforms add more where apartments do. "
+            f"Zoning data lowers the ADU and missing-middle estimates in {', '.join(zoned_names)}.</p>")
+
+
+def policy_comparison(results, stress, backtest, assumptions, everyone):
     f = facts(results, stress, backtest, assumptions)
     yrs = f'{f["first_year"]}-{f["last_year"]}'
 
@@ -663,8 +807,9 @@ the high end assumes strong take-up everywhere.</p>
        aligns=["l", "l", "r"])}
 
 <h2>Results by state</h2>
-<p>Additional homes permitted over five years: central estimate, the range, and the share of the baseline.</p>
-{results_table(results)}
+<p>Additional homes permitted over five years: central estimate and the range. The charts show each as a share
+of the baseline.</p>
+{results_table(results, show_share=False)}
 <div class="charts">{range_charts(results)}</div>
 <p class="caption">Dot: central estimate as a share of the state's five-year baseline. Line: the range from low to
 high.{clip_note(results)}</p>
@@ -689,6 +834,12 @@ in-migration halved, Massachusetts's baseline would fall from {r10(ma["adu"]["ba
 {r10(stress["MA"]["adu"]["baseline_central"])} permits, and every reform except ADUs would shrink with it.</li>
 </ul>
 
+<div class="keep"><h2>Across all 50 states and DC</h2>
+{every_state_text(everyone)}
+<figure class="strip">{strip_chart(everyone, width=700, row_h=40, font=11)}</figure>
+<p class="caption">Each dot is one state's central estimate as a share of its baseline; the highest state is
+labeled. Blue: the four example states. Every state's numbers are in the Model and Assumptions Overview.</p></div>
+
 <h2>How to read these numbers</h2>
 <ul>
 <li><b>Don't add the reforms together.</b> They overlap: parking and transit reforms affect many of the same
@@ -702,11 +853,11 @@ For ADUs in Massachusetts, that one number moves the central estimate between
 <li><b>How reliable is the baseline?</b> Tested on {f["bt_years"]}, the model's five-year state totals missed by
 a median {f["bt_5y_model"]}, against {f["bt_5y_avg"]} for simply repeating the past five years.</li>
 <li><b>What it can't say:</b> effects on prices, rents or who can afford the new homes, and parcel-by-parcel
-detail. Zoning data covers ADUs and missing middle in Massachusetts and Vermont, not yet New Hampshire or
-Washington.</li>
+detail. Zoning data covers ADUs and missing middle in Massachusetts, Vermont, Hawaii and Montana, not yet New
+Hampshire, Washington or other states.</li>
 </ul>
 <p class="small">Data: U.S. Census Bureau (building permits, population, American Community Survey, Survey of
-Construction), FHFA, U.S. Treasury; Vermont Zoning Atlas (MIT); Massachusetts Zoning Atlas 2023 (Mercatus Center
+Construction), FHFA, U.S. Treasury; Vermont, Hawaii and Montana Zoning Atlases (MIT); Massachusetts Zoning Atlas 2023 (Mercatus Center
 compilation, no stated license, used under the challenge organizers' conditions). Methods and every assumption:
 Model and Assumptions Overview.</p>
 """
@@ -736,6 +887,7 @@ ul {{ margin: 0; padding-left: 26pt; }} li {{ margin-bottom: 12pt; }}
 .cols3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3in; }}
 .grid4 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 0.5in; }}
 .grid4 svg {{ width: 100%; height: auto; }}
+figure {{ margin: 0; }} figure.strip svg {{ width: 100%; height: auto; }}
 .stat {{ border: 1px solid #ddd; border-radius: 8px; padding: 14pt 16pt; }}
 .stat b {{ display: block; font-size: 34pt; line-height: 1.1; }}
 .stat span {{ font-size: 16pt; color: {MUTED}; }}
@@ -755,7 +907,7 @@ pre {{ font-family: ui-monospace, Menlo, monospace; font-size: 15pt; background:
 """
 
 
-def deck(results, stress, backtest, baseline_model, assumptions, ontology):
+def deck(results, stress, backtest, baseline_model, assumptions, ontology, everyone):
     f = facts(results, stress, backtest, assumptions)
     yrs = f'{f["first_year"]}-{f["last_year"]}'
     slides = []
@@ -774,7 +926,8 @@ and how sure can we be?</p>
 
     slide("The answer in one slide", "Each reform adds homes; none alone changes the picture",
           f"""<ul>
-<li>Allowing ADUs adds the most in all four example states: about
+<li>Across all {len(everyone) - 1} states and DC, ADUs add the most in {ranks_first(everyone)["adu"]}.
+In the four example states: about
 {pct(min(share(results[c]["adu"]) for c, _ in STATES), 0)}-{pct(max(share(results[c]["adu"]) for c, _ in STATES), 0)}
 more permitted homes over five years (central).</li>
 <li>Missing middle, parking and fee reforms add under 4% each; transit-oriented density about 1% or less.</li>
@@ -862,13 +1015,31 @@ so completions are always lower.</span></div></div>
           f'<table><tr><th>Reform</th>{"".join(f"<th class=r>{n}</th>" for _, n in STATES)}</tr>{trs}</table>'
           '<p class="small">Central estimate, with low-high range. Don\'t add rows: reforms overlap.</p>')
 
+    first = ranks_first(everyone)
+    slide("Every state", f"A similar pattern across all {len(everyone) - 1} states and DC",
+          f'<figure class="strip">{strip_chart(everyone, width=1150, row_h=62, font=15)}</figure>'
+          f'<p class="small">Each dot is one state\'s central five-year estimate as a share of its baseline. ADUs add '
+          f'the most in {first["adu"]} of the {len(everyone) - 1} states and DC. Every state is in the Model and Assumptions Overview.</p>')
+
+    zs = [(c, n, r) for c, n, r in everyone if zoned(r)]
+    ztr = "".join(f"<tr><td>{short}</td>" + "".join(
+        f'<td class="r"><b>{r10(r[key]["central"])}</b><br><span class="small">{pct(share(r[key]))}</span></td>'
+        for _, _, r in zs) + "</tr>" for key, short, _ in SCENARIOS)
+    ztr += "<tr><td><i>Baseline</i></td>" + "".join(
+        f'<td class="r"><i>{r10(r["adu"]["baseline_central"])}</i></td>' for _, _, r in zs) + "</tr>"
+    slide("Zoning states", "The four states with zoning data: all five reforms",
+          f'<table><tr><th>Reform</th>{"".join(f"<th class=r>{n}</th>" for _, n, _ in zs)}</tr>{ztr}</table>'
+          '<p class="small">Central five-year permits and share of baseline. ADU and missing-middle estimates count '
+          'current zoning; the other three reforms don\'t use it.</p>')
+
     ma = results["MA"]["adu"]
     sens = "".join(f'<tr><td>{esc(s["label"])}</td><td class="r">{r10(s["low"])} to {r10(s["high"])}</td></tr>'
                    for s in ma["sensitivity"])
     slide("Sensitivity", "What moves the answer most: Massachusetts ADUs",
           f"""<table><tr><th>Assumption (swung low → high, others central)</th><th class="r">Five-year permits</th></tr>{sens}</table>
-<div class="box">Central {r10(ma["central"])}. In every state and reform, the biggest driver is how strongly builders
-respond: the number with the weakest evidence for a statewide U.S. reform.</div>""")
+<div class="box">Central {r10(ma["central"])}. {"In every state and reform" if same_top_driver(everyone) else "In Massachusetts"},
+the biggest driver is how strongly builders respond: the number with the weakest evidence for a statewide U.S.
+reform.</div>""")
 
     st = "".join(f'<tr><td>{n}</td><td class="r">{r10(results[c]["adu"]["baseline_central"])}</td>'
                  f'<td class="r">{r10(stress[c]["adu"]["baseline_central"])}</td>'
@@ -953,11 +1124,11 @@ def print_pdf(chrome, html_path):
 def main():
     html_only = "--html-only" in sys.argv
     data = load()
-    results, stress, backtest, baseline_model, assumptions, ontology = data
+    results, stress, backtest, baseline_model, assumptions, ontology, everyone = data
     OUT.mkdir(parents=True, exist_ok=True)
     docs = {
         "model-and-assumptions": model_overview(*data),
-        "policy-scenario-comparison": policy_comparison(results, stress, backtest, assumptions),
+        "policy-scenario-comparison": policy_comparison(results, stress, backtest, assumptions, everyone),
         "slide-deck": deck(*data),
     }
     for name, html in docs.items():

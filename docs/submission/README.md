@@ -8,7 +8,7 @@ The written deliverables the [Official Rules](https://housingchallenge.turnout.r
 | Policy Scenario Comparison (non-technical) | [policy-scenario-comparison.pdf](policy-scenario-comparison.pdf) | 4 pages | [policy-scenario-comparison.html](policy-scenario-comparison.html) |
 | Slide deck | [slide-deck.pdf](slide-deck.pdf) | 30 slides | [slide-deck.html](slide-deck.html) |
 
-Every number comes from the scenario model (`housing-model --json`), the back-test (`data/derived/backtest.json`), the fitted baseline (`data/derived/baseline_model.json`), the assumptions file (`agents/assumptions/scenarios.json`) and the ontology. The worked examples are Massachusetts, New Hampshire, Vermont and Washington; the model covers every state.
+Every number comes from the scenario model (`housing-model --json`), the back-test (`data/derived/backtest.json`), the fitted baseline (`data/derived/baseline_model.json`), the assumptions file (`agents/assumptions/scenarios.json`) and the ontology. The worked examples are Massachusetts, New Hampshire, Vermont and Washington. Every state and DC is covered too: the overview has a summary and an appendix table of all 51, the policy comparison and the deck have a chart of every state, and the deck has a slide on the four states with zoning data (Hawaii, Massachusetts, Montana, Vermont).
 
 ## Rebuild
 

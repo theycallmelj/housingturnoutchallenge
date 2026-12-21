@@ -53,6 +53,53 @@ class Charts(unittest.TestCase):
         self.assertEqual(b.clip_note(results), "")
 
 
+def fake_state(shares, top="rate", zoning=False):
+    """A state whose central estimate for each reform is the given share of a 1,000-unit baseline."""
+    res = {}
+    for (k, _, _), sh in zip(b.SCENARIOS, shares):
+        res[k] = {"low": 0, "central": 1000 * sh, "high": 2000 * sh, "baseline_central": 1000,
+                  "sensitivity": [{"assumption": top}]}
+    if zoning:
+        res["adu"]["zoning"] = {"already_allowed": 0.5}
+    return res
+
+
+class EveryState(unittest.TestCase):
+    def setUp(self):
+        self.everyone = [
+            ("AA", "Alpha", fake_state([0.06, 0.03, 0.01, 0.01, 0.016])),
+            ("BB", "Beta", fake_state([0.02, 0.04, 0.01, 0.01, 0.016], zoning=True)),
+            ("CC", "Gamma", fake_state([0.10, 0.02, 0.005, 0.02, 0.016])),
+        ]
+
+    def test_spread_median_low_high(self):
+        med, lo, hi = b.spread(self.everyone)["adu"]
+        self.assertAlmostEqual(med, 0.06)
+        self.assertEqual(lo[1], "Beta")
+        self.assertEqual(hi[1], "Gamma")
+
+    def test_ranks_first_counts_each_state_once(self):
+        first = b.ranks_first(self.everyone)
+        self.assertEqual(first["adu"], 2)
+        self.assertEqual(first["missing_middle"], 1)
+        self.assertEqual(sum(first.values()), len(self.everyone))
+
+    def test_same_top_driver(self):
+        self.assertTrue(b.same_top_driver(self.everyone))
+        self.everyone.append(("DD", "Delta", fake_state([0.01] * 5, top="other")))
+        self.assertFalse(b.same_top_driver(self.everyone))
+
+    def test_appendix_marks_zoning_states_and_has_a_row_each(self):
+        html = b.appendix_table(self.everyone)
+        self.assertEqual(html.count("<tr>"), len(self.everyone) + 1)
+        self.assertIn("Beta †", html)
+        self.assertNotIn("Alpha †", html)
+
+    def test_strip_chart_draws_one_dot_per_state_and_reform(self):
+        svg = b.strip_chart(self.everyone)
+        self.assertEqual(svg.count("<circle"), 2 + len(self.everyone) * len(b.SCENARIOS))  # 2 legend dots
+
+
 class PdfPages(unittest.TestCase):
     def test_counts_page_objects_not_the_pages_tree(self):
         pdf = b"%PDF-1.4\n1 0 obj <</Type /Pages /Kids [2 0 R 3 0 R]>>\n2 0 obj <</Type /Page>>\n3 0 obj <</Type/Page>>\n"
