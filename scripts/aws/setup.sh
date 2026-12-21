@@ -6,6 +6,8 @@
 #
 #     scripts/aws/setup.sh
 #     OPENROUTER_API_KEY=sk-... scripts/aws/setup.sh   # also store the key for live models
+#     (OPENROUTER_API_KEY and HOUSING_PANEL_PASSWORD are read from agents/.env
+#     automatically when they aren't set in the environment; see config.sh)
 #     OPENROUTER_API_KEY=sk-... HOUSING_PANEL_PASSWORD=... scripts/aws/setup.sh
 #         # live models only for visitors who enter the password (others: offline
 #         # models, or their own OpenRouter key)

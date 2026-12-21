@@ -17,6 +17,8 @@ scripts/aws/setup.sh                                  # offline expert panel
 OPENROUTER_API_KEY=sk-or-... scripts/aws/setup.sh     # or: store the key for the live panel
 ```
 
+Both values are also read automatically from `agents/.env` (the same gitignored file `scripts/start.sh` uses) when they aren't set in your terminal. With `OPENROUTER_API_KEY=...` and `HOUSING_PANEL_PASSWORD=...` in that file, plain `scripts/aws/setup.sh && scripts/aws/deploy.sh` stores and uses them. Values set in the terminal take precedence.
+
 To let only people with a password use the team's key, add `HOUSING_PANEL_PASSWORD`:
 
 ```bash
