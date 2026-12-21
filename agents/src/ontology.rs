@@ -476,7 +476,9 @@ mod tests {
 
     #[test]
     fn ontology_matches_workbook_study_count() {
-        assert_eq!(Ontology::bundled().studies.len(), 77);
+        // 77 in the workbook, less the 9 fee-only studies dropped with the
+        // fee scenario on the max-data branch.
+        assert_eq!(Ontology::bundled().studies.len(), 68);
     }
 
     #[test]
@@ -542,7 +544,9 @@ mod tests {
         let o = Ontology::bundled();
         let ids = |q: &str| o.route(q).iter().map(|d| d.id.clone()).collect::<Vec<_>>();
         assert!(ids("How many ADUs would a state ADU law add?").contains(&"adu".into()));
-        assert!(ids("Does cutting impact fees by 50% raise construction?").contains(&"fees".into()));
+        assert!(
+            ids("Does repealing parking minimums raise construction?").contains(&"parking".into())
+        );
         assert_eq!(ids("hello"), vec!["modeling".to_string()]);
     }
 

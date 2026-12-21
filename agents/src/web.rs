@@ -7,7 +7,7 @@
 //! | --- | --- |
 //! | `GET /` | the single-page UI (`web/index.html`) |
 //! | `GET /api/states` | every state's code and name |
-//! | `GET /api/compare?state=PA` | baseline plus all five scenario estimates, with explanations |
+//! | `GET /api/compare?state=PA` | baseline plus all four scenario estimates, with explanations |
 //! | `POST /api/ask` `{question, state}` | the panel's answer, experts consulted, models, audit trail, citation check |
 
 use crate::engine::Assumptions;
@@ -306,11 +306,11 @@ mod tests {
     }
 
     #[test]
-    fn compare_returns_baseline_and_five_scenarios() {
+    fn compare_returns_baseline_and_four_scenarios() {
         let r = route_static("GET", "/api/compare?state=PA").unwrap();
         assert_eq!(r.status, 200);
         let v: Value = serde_json::from_str(&r.body).unwrap();
-        assert_eq!(v["scenarios"].as_array().unwrap().len(), 5);
+        assert_eq!(v["scenarios"].as_array().unwrap().len(), 4);
         assert_eq!(
             v["baseline"]["central"],
             state::find("PA").unwrap().baseline().central

@@ -10,7 +10,8 @@
 //!                  forecast for year y (others; see crate::forecast)
 //! county weight  = how much of the county's housing the reform touches vs.
 //!                  the U.S. (single-family detached share for ADU and missing
-//!                  middle; 5+-unit share for TOD and parking; 1 for fees),
+//!                  middle; 5+-unit share for parking; measured access to
+//!                  major transit for TOD when built with `transit-stops`),
 //!                  capped to a bounded range
 //! headroom       = for ADU and missing middle in states with a zoning atlas
 //!                  (crate::zoning): 1 - already-allowed share x (1 - residual);
@@ -705,7 +706,7 @@ impl Assumptions {
                 "transit_access" => format!("County weighting: measured share of residents within half a mile of a major transit stop; {:.1}% across {}'s counties (base-weighted). Source: {}.", 100.0 * e.exposure_factor, s.name, crate::transit::SOURCE),
                 "sf_detached" => format!("County weighting: single-family detached share of homes vs. the U.S.; {}'s counties net out to {:.2}x the U.S.", s.name, e.exposure_factor),
                 "multifamily" => format!("County weighting: share of homes in 5+ unit buildings vs. the U.S.; {}'s counties net out to {:.2}x the U.S.", s.name, e.exposure_factor),
-                _ => "County weighting: none (the benchmark applies the same fee cut everywhere).".to_string(),
+                _ => "County weighting: none (the benchmark applies the same way everywhere).".to_string(),
             },
             zoning = match &e.zoning {
                 Some(z) => format!(
@@ -843,7 +844,7 @@ impl Assumptions {
                 "transit_access" => "Counties where more residents live within half a mile of a rail, light-rail or ferry stop get more of the effect; the measured share replaces the placeholder.",
                 "sf_detached" => "Counties with more detached single-family homes get more of the effect, because that is where the reform applies.",
                 "multifamily" => "Counties with more apartment buildings (5+ units) get more of the effect, because that is where this kind of development happens.",
-                _ => "Every county gets the same proportional effect, because the fee cut applies everywhere.",
+                _ => "Every county gets the same proportional effect, because the benchmark applies everywhere.",
             },
             "exposure_factor": e.exposure_factor,
             "zoning": e.zoning.as_ref().map(|z| json!({
@@ -932,7 +933,7 @@ mod tests {
     #[test]
     fn covers_all_five_benchmark_scenarios() {
         let ids: Vec<&str> = a().scenarios.iter().map(|s| s.id.as_str()).collect();
-        assert_eq!(ids, ["adu", "missing_middle", "tod", "parking", "fees"]);
+        assert_eq!(ids, ["adu", "missing_middle", "tod", "parking"]);
         let o = Ontology::bundled();
         for id in ids {
             assert!(
@@ -1012,16 +1013,6 @@ mod tests {
         let s = state::find("WI").unwrap();
         let ramp = [0.4, 0.7, 1.0, 1.0, 1.0];
         let f = crate::forecast::default_forecasts();
-        let path = s.forecast(&Conditions::default()).path();
-        let e = a().estimate("fees", s).unwrap();
-        // Fees are unweighted: baseline forecast[y] x 0.02 x ramp[y] (no implementation share)
-        let expected: f64 = path.iter().zip(ramp).map(|(b, r)| b * 0.02 * r).sum();
-        assert!(
-            (e.central - expected).abs() < 1e-6,
-            "{} vs {expected}",
-            e.central
-        );
-        assert!((e.exposure_factor - 1.0).abs() < 1e-12);
         let spec = a().scenarios.iter().find(|x| x.id == "tod").unwrap();
         let mut base = [0.0; 5];
         for c in s.counties() {
@@ -1306,7 +1297,7 @@ mod tests {
         for (st, id) in [
             ("PA", "adu"),
             ("MA", "tod"),
-            ("MA", "fees"),
+            ("MA", "parking"),
             ("HI", "parking"),
         ] {
             let e = a().estimate(id, state::find(st).unwrap()).unwrap();

@@ -18,7 +18,7 @@ fn tool_list() -> Value {
     json!([
         {
             "name": "route_query",
-            "description": "Which expert domains (adu, missing_middle, tod, parking, fees, baseline_data, modeling) a housing policy question belongs to.",
+            "description": "Which expert domains (adu, missing_middle, tod, parking, baseline_data, modeling) a housing policy question belongs to.",
             "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}
         },
         {
@@ -32,7 +32,7 @@ fn tool_list() -> Value {
             "inputSchema": {"type": "object", "properties": {
                 "query": {"type": "string"},
                 "domain": {"type": "string"},
-                "scenario": {"type": "string", "enum": ["baseline", "adu", "missing_middle", "tod", "parking", "fees"]},
+                "scenario": {"type": "string", "enum": ["baseline", "adu", "missing_middle", "tod", "parking"]},
                 "limit": {"type": "integer", "minimum": 1, "maximum": 25}
             }}
         },
@@ -55,7 +55,7 @@ fn tool_list() -> Value {
             "description": "Run the scenario model for one benchmark scenario in one state: additional housing units permitted, started and completed by year over five years vs. the current-rules baseline forecast (low/central/high), sensitivity, assumptions with sources, and known gaps. Optional economic conditions. Deterministic; no language model involved.",
             "inputSchema": {"type": "object", "properties": {
                 "state": {"type": "string"},
-                "scenario": {"type": "string", "enum": ["adu", "missing_middle", "tod", "parking", "fees"]},
+                "scenario": {"type": "string", "enum": ["adu", "missing_middle", "tod", "parking"]},
                 "rate_shift_pp": {"type": "number", "description": "10-year Treasury vs. its 2025 average, percentage points (-3 to 5)"},
                 "migration_factor": {"type": "number", "description": "net migration as a multiple of each county's recent rate (1 = unchanged)"},
                 "price_shift_pp": {"type": "number", "description": "annual house-price growth vs. recent, points (-20 to 20)"}
@@ -163,8 +163,7 @@ fn call_tool(o: &Ontology, name: &str, args: &Value) -> Value {
                     }
                 }
                 _ => text_result(
-                    "need a known state and a scenario (adu, missing_middle, tod, parking, fees)"
-                        .into(),
+                    "need a known state and a scenario (adu, missing_middle, tod, parking)".into(),
                     true,
                 ),
             }
@@ -366,7 +365,7 @@ mod tests {
     #[test]
     fn estimate_and_compare_tools_run_the_model() {
         let r = handle(o(), &json!({"jsonrpc": "2.0", "id": 8, "method": "tools/call",
-            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "fees"}}})).unwrap();
+            "params": {"name": "estimate_scenario", "arguments": {"state": "PA", "scenario": "parking"}}})).unwrap();
         assert!(r["result"]["content"][0]["text"]
             .as_str()
             .unwrap()

@@ -82,7 +82,7 @@ Code: [`agents/src/backtest.rs`](agents/src/backtest.rs); results: [`data/derive
 - [`research/`](research/README.md): literature index and data-source provenance
 - [`ontology/`](ontology/README.md): evidence ontology (77 studies, 41 datasets with license status)
 - [`docs/submission/`](docs/submission/README.md): **the submission documents** (Model and Assumptions Overview, Policy Scenario Comparison, slide deck), as PDFs generated from the model
-- [`MODEL.md`](MODEL.md): **the scenario model**: statewide five-year effects of the five benchmark reforms for any state, with ranges, sensitivity and sources (`housing-model --state XX`)
+- [`MODEL.md`](MODEL.md): **the scenario model**: statewide five-year effects of four of the five benchmark reforms for any state (the development fee scenario is not modeled: there are no reliable statewide data on local fee levels), with ranges, sensitivity and sources (`housing-model --state XX`)
 - [`agents/`](agents/README.md): condesate expert panel (`housing-ask`) and MCP server (`housing-mcp`, registered in `.mcp.json`)
 - [`.claude/skills/`](.claude/skills/): one evidence skill per policy domain
 - [`AI_DISCLOSURE.md`](AI_DISCLOSURE.md): AI tool use log

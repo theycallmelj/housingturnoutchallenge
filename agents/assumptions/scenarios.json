@@ -241,37 +241,6 @@
         "Parking costs and the share of projects where minimums bind aren't modeled directly.",
         "Effects overlap with TOD and missing-middle reforms; don't add them."
       ]
-    },
-    {
-      "id": "fees",
-      "label": "Scenario 5: Development fee reduction",
-      "benchmark": "Total development fees (planning, environmental review, building and impact fees) cut 50% across all major categories, from an assumed $50,000 per unit to $25,000.",
-      "base": "baseline_permit_forecast",
-      "uses_implementation": false,
-      "exposure": "none",
-      "building_type": "state_mix",
-      "formula": "for each county: baseline permit forecast for year y; summed over counties, x fee-cut uplift x ramp[y]",
-      "params": {
-        "fee_uplift": {
-          "label": "Increase in total permits from a $25,000 per-unit fee cut once fully in effect",
-          "unit": "share of baseline annual permits",
-          "low_case": 0.005,
-          "central": 0.02,
-          "high_case": 0.05,
-          "basis": "assumption anchored to studies",
-          "sources": [
-            "cmhc_2026_dev_charges",
-            "burge_ihlanfeldt_2006_sf",
-            "ihlanfeldt_shaughnessy_2004",
-            "skidmore_peddle_1998"
-          ],
-          "rationale": "High: halving development charges made about 5% more projects financially viable in CMHC's model; viability is an upper bound on starts. Low: part of a fee cut is absorbed by land prices, and some fees fund infrastructure that enables building. The $50,000 starting fee is the challenge's assumption, not observed data."
-        }
-      },
-      "data_gaps": [
-        "Actual local fee levels aren't used; California LIHTC projects averaged close to $20,000 per unit, well below the $50,000 benchmark.",
-        "Implementation share isn't applied because the benchmark cuts fees across all categories statewide."
-      ]
     }
   ]
 }

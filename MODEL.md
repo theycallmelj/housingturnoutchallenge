@@ -7,13 +7,13 @@ This document is the technical core of the Model & Assumptions Overview the chal
 For any U.S. state (all 50 plus DC), the model gives, for 2026-2030:
 
 - a **current-rules baseline**: housing units permitted each year, forecast by a statistical model of every county's permits;
-- the **additional units** each of the five benchmark reforms would add, with a low/central/high range and sensitivity;
+- the **additional units** each of four benchmark reforms would add (ADUs, missing middle, transit-oriented density, parking), with a low/central/high range and sensitivity. The fifth benchmark, a 50% development fee cut, is **not modeled**: there are no reliable statewide data on local fee levels, so its result would rest entirely on the challenge's assumed $50,000 per unit. The challenge requires at least three of the five;
 - for both, **construction starts and completed homes by year**, from Census Survey of Construction timing curves.
 
 The model works **county by county** (3,144 counties and equivalents, including 108 where no place issues permits, plus 14 retired or balance-of-state permit records) and sums to the state.
 
 ```bash
-cargo run --manifest-path agents/Cargo.toml --bin housing-model -- --state PA                 # all five, side by side
+cargo run --manifest-path agents/Cargo.toml --bin housing-model -- --state PA                 # all four, side by side
 cargo run --manifest-path agents/Cargo.toml --bin housing-model -- --state PA --scenario adu  # one, fully explained
 cargo run --manifest-path agents/Cargo.toml --bin housing-model -- --state PA --json          # machine-readable
 cargo run --manifest-path agents/Cargo.toml --bin housing-model -- --state PA --rate-shift 1 --migration 0.5   # "what if the economy is worse?"
@@ -117,7 +117,6 @@ Each scenario is computed per county and summed to the state. Code: [`agents/src
 | 2. Missing middle | single-family detached share ÷ U.S. | the reform opens single-family-zoned land |
 | 3. Transit-oriented density | share of homes in 5+ unit buildings ÷ U.S. (19.1%) | proxy for dense, transit-served places until stop locations are added |
 | 4. Parking reduction | share in 5+ unit buildings ÷ U.S. | minimums bind mostly on multifamily projects |
-| 5. Fee reduction | 1 (none) | the benchmark cuts fees everywhere |
 
 **Step 1b, current zoning (ADUs and missing middle in MA, HI, MT and VT).** Where a state has a zoning atlas in [`data/derived/`](data/derived/), each county's base is also multiplied by its *headroom*:
 
@@ -141,7 +140,6 @@ Parts of a county the atlas doesn't cover, every other state, and scenarios 3-5 
 | 2. Missing middle | effective base[*y*] × missing-middle uplift × implementation share × ramp[*y*] |
 | 3. Transit-oriented density | effective base[*y*] × share of permits near major transit × uplift near transit × implementation share × ramp[*y*] |
 | 4. Parking reduction | effective base[*y*] × parking uplift × implementation share × ramp[*y*] |
-| 5. Fee reduction ($50,000 → $25,000 per unit) | effective base[*y*] × fee-cut uplift × ramp[*y*] |
 
 The five-year effect is the sum over years 1-5. The output also reports the state's **net weight** (effective base ÷ unweighted base; 1.00 = like the U.S.) and the five counties contributing most.
 
@@ -149,7 +147,6 @@ Example: New York's TOD weight nets to 1.72 (New York City's multifamily stock) 
 
 - **Implementation share:** state laws aren't implemented uniformly by local governments.
 - **Ramp:** effects build up over the first years rather than arriving at once.
-- **Fees:** no implementation share is applied, because the benchmark cuts fees across all categories statewide.
 
 ## Permits, starts and completions
 
@@ -177,7 +174,7 @@ Share of a year's permits completed within five years, and when:
 
 **Check against actual completions.** Applying the curves to actual regional permits reproduces Census's published completions for 2019-2025 at 0.94-1.01 of the actual total, on average by region.
 
-ADUs use 1-unit curves, missing middle the 2-4 unit curves, TOD the 5+ curves, and parking and fees the state's forecast mix. A reform's added permits in 2029-2030 mostly finish after 2030, so five-year completions are below permits, by much more for multifamily reforms.
+ADUs use 1-unit curves, missing middle the 2-4 unit curves, TOD the 5+ curves, and parking the state's forecast mix. A reform's added permits in 2029-2030 mostly finish after 2030, so five-year completions are below permits, by much more for multifamily reforms.
 
 ## Assumptions
 
@@ -199,7 +196,6 @@ Each assumption has a `low_case`, `central`, and `high_case` value, a unit, a **
 | Share of permits near major transit | 5% / 12% / 25% | **Placeholder (data gap)** until stop locations are added | none yet |
 | Uplift near transit | 0% / 10% / 30% | Assumption anchored to Chicago's and LA's null permit effects (low) and large NYC upzonings (high) | `freemark_2019`, `kestelman_2025`, `su_curran_groome_freemark_2026`, `anagol_ferreira_rexer_2026` |
 | Parking uplift on total permits | 0% / 2% / 5% | Assumption: minimums often don't bind (low); simulated stock effect (high) | `gabbe_pierce_clowers_2020`, `andersson_2016`, `tanrisever_2025`, `sohoni_lee_2026` |
-| Fee-cut uplift on total permits | 0.5% / 2% / 5% | Assumption: land-price capitalization and infrastructure offsets (low); about 5% more projects viable when charges are halved (high) | `cmhc_2026_dev_charges`, `burge_ihlanfeldt_2006_sf`, `ihlanfeldt_shaughnessy_2004`, `skidmore_peddle_1998` |
 | Implementation share (shared) | 50% / 75% / 100% | Team assumption | `lee_millard_ball_manville_2026`, `wielga_2023_cityscape` |
 | Effect still occurring where the type is already allowed (zoning residual; ADU and missing middle in MA, HI, MT, VT) | 0% / 25% / 50% | Team assumption: the atlases record "allowed by right", not whether local rules meet the benchmark | none |
 | County weight bounds (shared) | 0.25-2.5 | Team assumption about exposure, not a measured elasticity | none |

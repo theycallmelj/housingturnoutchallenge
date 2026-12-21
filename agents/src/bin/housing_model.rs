@@ -36,7 +36,7 @@ fn main() -> anyhow::Result<()> {
                 cond.insert(key.into(), v.into());
             }
             other => anyhow::bail!(
-                "unknown argument {other}\nusage: housing-model --state <code or name> [--scenario adu|missing_middle|tod|parking|fees] [--rate-shift N] [--migration N] [--price-shift N] [--json]"
+                "unknown argument {other}\nusage: housing-model --state <code or name> [--scenario adu|missing_middle|tod|parking] [--rate-shift N] [--migration N] [--price-shift N] [--json]"
             ),
         }
     }
