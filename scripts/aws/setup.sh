@@ -41,6 +41,14 @@ role() { # name trust-json policy-arn...
   for arn in "$@"; do aws iam attach-role-policy --role-name "$name" --policy-arn "$arn"; done
 }
 
+# --- AWS's own service-linked roles. A new account has none until a service is
+# first used; ECS Express needs these to exist before create-express-gateway-service.
+for svc in ecs.amazonaws.com elasticloadbalancing.amazonaws.com ecs.application-autoscaling.amazonaws.com; do
+  if aws iam create-service-linked-role --aws-service-name "$svc" > /dev/null 2>&1; then
+    echo "created the service-linked role for $svc"
+  fi # otherwise it already exists
+done
+
 # --- Roles ECS Express needs (trust policies from the AWS getting-started guide)
 role "$EXECUTION_ROLE" '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"ecs-tasks.amazonaws.com"},"Action":"sts:AssumeRole"}]}' \
   arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy

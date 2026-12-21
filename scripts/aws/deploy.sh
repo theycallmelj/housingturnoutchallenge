@@ -60,10 +60,20 @@ if [ "$(status)" = "ACTIVE" ]; then
   aws ecs update-express-gateway-service --service-arn "$SERVICE_ARN" "${COMMON[@]}" > /dev/null
 else
   echo "== Creating $APP_NAME"
-  aws ecs create-express-gateway-service --service-name "$APP_NAME" \
-    --execution-role-arn "arn:aws:iam::$ACCOUNT:role/$EXECUTION_ROLE" \
-    --infrastructure-role-arn "arn:aws:iam::$ACCOUNT:role/$INFRA_ROLE" \
-    --scaling-target '{"minTaskCount":1,"maxTaskCount":2}' "${COMMON[@]}" > /dev/null
+  create() {
+    aws ecs create-express-gateway-service --service-name "$APP_NAME" \
+      --execution-role-arn "arn:aws:iam::$ACCOUNT:role/$EXECUTION_ROLE" \
+      --infrastructure-role-arn "arn:aws:iam::$ACCOUNT:role/$INFRA_ROLE" \
+      --scaling-target '{"minTaskCount":1,"maxTaskCount":2}' "${COMMON[@]}" > /dev/null
+  }
+  # New IAM roles take about a minute to be usable ("Unable to assume the
+  # service linked role"): wait once and retry.
+  if ! ERR=$(create 2>&1); then
+    case "$ERR" in
+      *"assume"*) echo "   IAM roles are still propagating; retrying in 60 s"; sleep 60; create ;;
+      *) echo "$ERR" >&2; exit 1 ;;
+    esac
+  fi
 fi
 
 echo "== Waiting for the service to be live (first deploy takes several minutes)"
