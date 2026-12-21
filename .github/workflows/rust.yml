@@ -139,6 +139,13 @@ jobs:
         run: |
           python3 scripts/plot_zoning_model_effect.py
           git diff --exit-code -- docs/zoning/model-before-after.svg
+      # The submission documents (Model & Assumptions Overview, Policy Scenario
+      # Comparison, slide deck) are generated from the model. Fails if their
+      # HTML sources are stale; rebuild the PDFs locally with Chrome.
+      - name: Submission documents match the model
+        run: |
+          python3 scripts/build_submission_docs.py --html-only
+          git diff --exit-code -- docs/submission/
 
   state-data:
     name: state baseline data is reproducible
